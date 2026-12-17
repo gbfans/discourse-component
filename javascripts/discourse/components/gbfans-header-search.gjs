@@ -1,6 +1,11 @@
 import Component from "@glimmer/component";
-import { guidFor } from "@ember/object/internals";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
+
+// Each search box needs its own input id (the header draws one for
+// desktop and one for the phone panel). A counter, not Ember's `guidFor`:
+// `@ember/object/internals` is not in the forum's module loader, and
+// importing it stopped the whole theme from loading.
+let nextInputId = 0;
 
 /**
  * The header search box: a white field with a red Search button, drawn as
@@ -17,7 +22,7 @@ import didInsert from "@ember/render-modifiers/modifiers/did-insert";
  * @param {boolean} [autofocus] - Focus the field when it appears (phone).
  */
 export default class GbfansHeaderSearch extends Component {
-  inputId = `gbfans-header-search-${guidFor(this)}`;
+  inputId = `gbfans-header-search-${++nextInputId}`;
 
   get isPhone() {
     return this.args.variant === "phone";
