@@ -108,7 +108,7 @@
 
   --gbfans-font-heading: "Oswald", "Arial Narrow", Arial, sans-serif;
   --gbfans-font-body: "Inter", "Source Sans 3", system-ui, sans-serif;
-  // Menus and search: the forum's own body font, as the main site's --font-nav.
+  // Header search and the menu bar's message, as the main site's --font-nav.
   --gbfans-font-nav: Arial, Helvetica, sans-serif;
 
   // Sizes (site: --height-header-row, --width-header-logo, ...).
@@ -169,8 +169,10 @@ body {
   background-color: var(--gbfans-surface) !important;
   position: relative;
   min-height: 100vh;
+  // No font-size here: Discourse sizes the page from the member's text size
+  // preference (16px unless they change it), and a size here overrides it
+  // for everything but the posts.
   font-family: Arial, Helvetica, sans-serif !important;
-  font-size: 16px;
   color: var(--gbfans-text);
 }
 
@@ -367,10 +369,13 @@ body {
   padding: 0 clamp(4px, 1.5vw, 20px);
   background: var(--gbfans-nav-bg);
   border-bottom: 1px solid var(--gbfans-nav-border);
-  font-family: var(--gbfans-font-nav);
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 27px;
+  // 20px, the site's size. Menu text is in rem so it follows the member's
+  // text size preference along with the rest of the forum. The menu fits
+  // from 1024px on the largest setting (25px).
+  font-family: var(--gbfans-font-heading);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.35;
   white-space: nowrap;
 }
 
@@ -395,7 +400,7 @@ body {
 
 .gbfans-menu-bar__link {
   display: block;
-  padding: 8px 14px;
+  padding: 8px 12px;
   color: var(--gbfans-nav-text) !important;
   text-decoration: none !important;
 
@@ -441,8 +446,8 @@ body {
   list-style: none;
   background: var(--gbfans-dropdown-bg);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  font-family: var(--gbfans-font-nav);
-  font-size: 15px;
+  font-family: var(--gbfans-font-body);
+  font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.25;
 }
@@ -503,9 +508,22 @@ body {
   margin-left: auto;
   padding-right: 12px;
   font-family: var(--gbfans-font-nav);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 400;
   line-height: 1;
+
+  // Bigger text needs a wider page to fit the message beside the menu.
+  @media (max-width: 1279.98px) {
+    html.text-size-larger & {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1439.98px) {
+    html.text-size-largest & {
+      display: none;
+    }
+  }
 }
 
 .gbfans-menu-bar__message-link {
@@ -592,10 +610,10 @@ html.gbfans-scroll-locked {
   padding: 10px 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   color: var(--gbfans-header-text) !important;
-  font-family: var(--gbfans-font-nav);
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 28px;
+  font-family: var(--gbfans-font-heading);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.5;
   text-decoration: none !important;
 
   &.is-current {
@@ -644,8 +662,8 @@ html.gbfans-scroll-locked {
   display: block;
   padding: 12px 20px 12px 34px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-  font-family: var(--gbfans-font-nav);
-  font-size: 15px;
+  font-family: var(--gbfans-font-body);
+  font-size: 0.9375rem;
 }
 
 .gbfans-phone-menu__sub-row {
