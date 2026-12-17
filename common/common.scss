@@ -460,12 +460,19 @@ body {
   left: 100%;
 }
 
+// gbfans-menu-bar.gjs opens a submenu for the keyboard (`is-open`).
+// `:focus-within` on a top-level item would also match a clicked link.
 .gbfans-menu-bar__item:hover > .gbfans-submenu,
-.gbfans-menu-bar__item:focus-within > .gbfans-submenu,
 .gbfans-menu-bar__item.is-open > .gbfans-submenu,
 .gbfans-submenu__item.has-children:hover > .gbfans-submenu,
 .gbfans-submenu__item.has-children:focus-within > .gbfans-submenu {
   display: flex;
+}
+
+// Shut after a link is followed, after Escape, or from the ▾ button, until the
+// pointer comes back to the item.
+.gbfans-menu-bar__item.is-dismissed > .gbfans-submenu {
+  display: none;
 }
 
 .gbfans-submenu__item {
