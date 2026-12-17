@@ -6,9 +6,9 @@ A branded header and footer for the GBFans Discourse forum, matching the design 
 
 - The site's header: red top line, black row with logo, forum search and
   Discourse's own notifications and account menu, and the caution stripe
-- The gray menu bar with dropdowns from 1024px, with the site's visitor /
+- The gray menu bar with dropdowns from 768px, with the site's visitor /
   member / supporter / admin message from 1200px
-- A full-width phone menu and phone search below 1024px
+- A full-width phone menu and phone search below 768px
 - The site's footer: logo, blurb, social names, site search, support links,
   legal links and copyright
 - All content configurable via Discourse admin settings
@@ -79,7 +79,7 @@ Brand-locked colors (the Ghostbusters red accent, the footer) don't flip between
 
 - **Framework:** Discourse theme component (Glimmer/GJS)
 - **Outlets:** `above-site-header` (header), `below-footer` (footer)
-- **Responsive:** 1024px switch tracked in JS for show/hide, CSS `@media` for sizing
+- **Responsive:** 768px switch tracked in JS for show/hide, CSS `@media` for sizing
 - **Styling:** SCSS with `--gbfans-*` CSS custom properties
 - **Icons:** Discourse `d-icon` helper (not inline SVGs)
 

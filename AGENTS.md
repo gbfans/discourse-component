@@ -33,8 +33,8 @@ Theme components are installed via ZIP upload or GitHub URL in Discourse Admin �
     │       └── cyclotron-spinner.gjs  # Loading spinner
     └── components/
         ├── gbfans-header-search.gjs   # Forum search box (desktop row + phone overlay)
-        ├── gbfans-menu-bar.gjs        # 1024px and up: gray menu bar with dropdowns
-        └── gbfans-phone-menu.gjs      # Below 1024px: full-width phone menu
+        ├── gbfans-menu-bar.gjs        # Tablets and up: gray menu bar with dropdowns
+        └── gbfans-phone-menu.gjs      # Phones: full-width phone menu
 ```
 
 The chrome is the site's redesigned header and footer (`site-header.tsx`,
@@ -88,8 +88,9 @@ ID-based dedup guard. This matches the `discourse-header-submenus` architecture 
 
 ## Responsive Behavior
 
-The layout switches at the site's 1024px, not at Discourse's mobile flag. The
-header connector tracks `(max-width: 1023.98px)` with `matchMedia` and renders
+The layout switches where the site's does (below 768px, or below 1024px on a
+screen under 500px tall, which is a phone held sideways), not at Discourse's
+mobile flag. The header connector tracks `NARROW_QUERY` with `matchMedia` and renders
 either the desktop row and menu bar or the phone row and phone menu, so the
 two never both exist in the DOM. It also sets `html.gbfans-narrow` for the one
 native element the stylesheet has to hide (Discourse's chat icon, which the
@@ -104,7 +105,7 @@ queries. `@media` is fine for sizing (logo width, row height, padding).
 - Class names use BEM-style: `.gbfans-component__element--modifier`
 - Design tokens in `:root` match the Next.js site's `globals.css`
 - Heights match the site's `--header-height` / `--sticky-chrome-height`:
-  `--gbfans-chrome-height` is the sticky header (84px from 1024px: 2px red
+  `--gbfans-chrome-height` is the sticky header (84px with the menu bar: 2px red
   line + 74px row + 8px caution stripe; 70px below), `--gbfans-total-chrome`
   adds the 48px menu bar (132px; 70px below, where there is no menu bar).
   `--header-offset` follows `--gbfans-total-chrome`.
@@ -149,7 +150,7 @@ On mobile, the sidebar toggle is visible and Discourse's native hamburger behavi
 1. Build a ZIP: `zip -r gbfans-theme.zip about.json settings.yml common/ mobile/ javascripts/`
 2. Upload in Discourse Admin → Customize → Themes → Install → From file
 3. Add the component to your active theme
-4. Test in a desktop browser at 1440px and 1024px, at 390px, AND on an actual phone
+4. Test in a desktop browser at 1440px, 1024px and 768px, at 390px, AND on an actual phone
 5. Change settings in Admin → Customize → Themes → GBFans Theme → Settings
 
 ## Common Pitfalls

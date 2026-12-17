@@ -8,7 +8,7 @@ import { eq } from "truth-helpers";
 import { gbfansMenuTree } from "../lib/gbfans-urls";
 
 /**
- * The black phone menu (below 1024px), drawn as the main site's phone
+ * The black phone menu (phones only), drawn as the main site's phone
  * menu in `components/navigation/main-navigation.tsx`: one row per menu
  * item, a +/− button at the right of each item with a submenu and, for a
  * visitor, Sign in. The site's Cart row is left out: the shop is not here.

@@ -9,8 +9,13 @@ import GbfansMenuBar from "../../components/gbfans-menu-bar";
 import GbfansPhoneMenu from "../../components/gbfans-phone-menu";
 import { gbfansMainSiteUrl, gbfansSiteUrl } from "../../lib/gbfans-urls";
 
-/** Below this width the menu bar folds into the phone menu (the site's `lg`). */
-const NARROW_QUERY = "(max-width: 1023.98px)";
+/**
+ * Where the menu bar folds into the phone menu: below 768px, and on a phone
+ * held sideways. The site's `max-menubar:` variant, and the same condition as
+ * the chrome heights in `common.scss`.
+ */
+const NARROW_QUERY =
+  "(max-width: 767.98px), (max-width: 1023.98px) and (max-height: 499.98px)";
 
 /**
  * Injects dynamic image URLs as CSS custom properties.
@@ -59,7 +64,7 @@ function applyHeaderOffset() {
 /**
  * Keeps the inline `--header-offset` pinned to the real GBFans chrome
  * height: a MutationObserver re-asserts it whenever Discourse overwrites
- * it, and a resize listener recomputes it across the 1024px band change.
+ * it, and a resize listener recomputes it when the layout switches.
  *
  * @returns {Function} Cleanup.
  */
@@ -119,7 +124,7 @@ function watchNativeIconsWidth() {
 /**
  * Header connector rendered in the above-site-header outlet: the sticky
  * header (2px red line, black row, 8px caution stripe), the gray menu bar
- * and, below 1024px, the black phone menu. Matches the main site's
+ * and, on phones, the black phone menu. Matches the main site's
  * `components/layout/site-header.tsx`.
  *
  * The row holds the logo, the forum search box and, at its
@@ -143,7 +148,7 @@ export default class GbfansHeaderConnector extends Component {
     registerDestructor(this, watchHeaderOffset());
     registerDestructor(this, watchNativeIconsWidth());
 
-    // Desktop and phone layouts switch at the site's 1024px, which
+    // Desktop and phone layouts switch where the site's do, which
     // Discourse's own mobile flag does not follow, so track it here.
     const query = window.matchMedia(NARROW_QUERY);
     // The html class lets the stylesheet hide Discourse's own chat icon
