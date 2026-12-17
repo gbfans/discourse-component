@@ -33,8 +33,8 @@
 // otherwise-unused --quaternary slot. The operator must set --quaternary to
 // #353535 (light) / #050505 (dark, matching Next.js's [data-theme="dark"]
 // --color-page-bg) in the respective Discourse color palettes.
-// --gbfans-nav-active similarly has no dedicated slot; --tertiary is the
-// closest Discourse "accent" analog and is admin-tunable per palette.
+// --gbfans-nav-active similarly has no dedicated slot; it is mixed from
+// --tertiary, the closest Discourse "accent" analog, admin-tunable per palette.
 //
 // --gbfans-nav-bg uses color-mix() instead of a palette var. Next.js's
 // nav-bg is DARKER than its surface in BOTH themes (light #f0f0f0 on
@@ -48,10 +48,10 @@
 // fields named "selected"/"hover" in the Discourse color UI do NOT exist
 // as root CSS custom properties on this Discourse version (read back
 // empty), so they can't be repurposed the way --quaternary was below.
-// color-mix() with a fixed 8% black always darkens --secondary regardless
-// of theme (#ffffff -> ~#ebebeb, #141414 -> ~#121212), landing within a
-// few RGB units of Next's exact values without depending on any
-// unverified palette slot.
+// color-mix() with a fixed 6% black always darkens --secondary regardless
+// of theme (#ffffff -> #f0f0f0, #141414 -> #131313): the site's exact light
+// value and within a few RGB units of its dark one, without depending on
+// any unverified palette slot.
 // -----------------------------------------------------------------------------
 :root {
   --gbfans-surface: var(--secondary);
@@ -75,10 +75,13 @@
   // See note above: operator sets --quaternary per palette.
   --gbfans-page-bg: var(--quaternary);
 
-  --gbfans-nav-bg: color-mix(in srgb, var(--secondary) 92%, black 8%);
+  --gbfans-nav-bg: color-mix(in srgb, var(--secondary) 94%, black 6%);
   --gbfans-nav-text: var(--primary);
   --gbfans-nav-hover-bg: var(--primary-low);
-  --gbfans-nav-active: var(--tertiary);
+  // The bright accent is only 3.7:1 on the gray bar (4.3:1 in dark), under
+  // the 4.5:1 AA needs for text. Leaning it toward the text color gives the
+  // site's darker red in light (#b91c1c there) and a lighter one in dark.
+  --gbfans-nav-active: color-mix(in srgb, var(--tertiary) 78%, var(--primary));
   --gbfans-nav-border: var(--primary-low);
 
   // Footer is a fixed dark brand surface in both themes on the Next.js site
@@ -899,7 +902,7 @@ html.gbfans-scroll-locked {
   background: var(--gbfans-footer-copyright-bg);
   color: var(--gbfans-footer-text);
   font-family: var(--gbfans-font-body);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
