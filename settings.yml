@@ -23,15 +23,26 @@ footer_logo_url:
   type: string
   description: "Path appended to site URL for the footer logo."
 
-top_bar_cta_text:
-  default: "Become a Supporting Member Today!"
+menu_join_url:
+  default: "/sign-up"
   type: string
-  description: "Call-to-action text shown in the desktop top bar."
+  description: "Main-site path for the menu bar's message to visitors (\"Join us, it's absolutely free and only takes a minute!\")."
 
-top_bar_cta_url:
+menu_supporting_url:
   default: "/fans/supporting?source=header"
   type: string
-  description: "URL for the top bar CTA link (relative to site URL)."
+  description: "Main-site path for the menu bar's message to signed-in members who are not supporting members (\"Become a supporting member!\")."
+
+supporting_group_ids:
+  default: ""
+  type: list
+  list_type: compact
+  description: "Forum group IDs of supporting members (the IDs in the main site's Discourse supporting-member group settings). A member of any of them is thanked in the menu bar instead of being asked to support. While this is empty, signed-in members who are not admins see no menu bar message, so a supporter is never asked to become one."
+
+cart_url:
+  default: "/shop/cart"
+  type: string
+  description: "Main-site path the header's cart icon and the phone menu's Cart row link to."
 
 nav_links:
   type: objects
@@ -39,6 +50,82 @@ nav_links:
     - text: "News"
       url: "/news/"
       parent: ""
+      target: "_self"
+    - text: "Forum"
+      url: "/"
+      parent: ""
+      target: "_self"
+    - text: "Latest topics"
+      url: "/latest"
+      parent: "Forum"
+      target: "_self"
+    - text: "Categories"
+      url: "/categories"
+      parent: "Forum"
+      target: "_self"
+    - text: "Chat"
+      url: "/chat"
+      parent: "Forum"
+      target: "_self"
+    - text: "Shop"
+      url: "/shop"
+      parent: ""
+      target: "_self"
+    - text: "Browse the catalog"
+      url: "/shop/catalog/"
+      parent: "Shop"
+      target: "_self"
+    - text: "Pack Parts"
+      url: "/shop/catalog/pack-parts/"
+      parent: "Shop"
+      target: "_self"
+    - text: "Uniforms"
+      url: "/shop/catalog/uniform/"
+      parent: "Shop"
+      target: "_self"
+    - text: "Trap Parts"
+      url: "/shop/catalog/trap-parts/"
+      parent: "Shop"
+      target: "_self"
+    - text: "Goggle Parts"
+      url: "/shop/catalog/goggle-parts/"
+      parent: "Shop"
+      target: "_self"
+    - text: "Blower Parts"
+      url: "/shop/catalog/blower-parts/"
+      parent: "Shop"
+      target: "_self"
+    - text: "Merchandise"
+      url: "/shop/catalog/merchandise/"
+      parent: "Shop"
+      target: "_self"
+    - text: "Comic Books"
+      url: "/shop/catalog/comics/"
+      parent: "Shop"
+      target: "_self"
+    - text: "Lapel Pins"
+      url: "/shop/catalog/lapel-pins/"
+      parent: "Shop"
+      target: "_self"
+    - text: "T-Shirts"
+      url: "/shop/catalog/shirts/"
+      parent: "Shop"
+      target: "_self"
+    - text: "Wiki"
+      url: "/wiki"
+      parent: ""
+      target: "_self"
+    - text: "Gallery"
+      url: "/gallery"
+      parent: ""
+      target: "_self"
+    - text: "Egon's Lab"
+      url: "/egons-lab"
+      parent: "Gallery"
+      target: "_self"
+    - text: "Reference Section"
+      url: "/gallery/reference-photos"
+      parent: "Gallery"
       target: "_self"
     - text: "Movies"
       url: "/wiki/movies"
@@ -50,19 +137,19 @@ nav_links:
       target: "_self"
     - text: "Ghostbusters (1984)"
       url: "/wiki/ghostbusters"
-      parent: "Movies"
+      parent: "Primary Universe"
       target: "_self"
     - text: "Ghostbusters II (1989)"
       url: "/wiki/ghostbusters-2"
-      parent: "Movies"
+      parent: "Primary Universe"
       target: "_self"
     - text: "Ghostbusters: Afterlife (2021)"
       url: "/wiki/ghostbusters-afterlife"
-      parent: "Movies"
+      parent: "Primary Universe"
       target: "_self"
     - text: "Ghostbusters: Frozen Empire (2024)"
       url: "/wiki/ghostbusters-frozen-empire"
-      parent: "Movies"
+      parent: "Primary Universe"
       target: "_self"
     - text: "Expanded Universe"
       url: "#"
@@ -70,7 +157,7 @@ nav_links:
       target: "_self"
     - text: "Ghostbusters: ATC (2016)"
       url: "/wiki/ghostbusters-answer-the-call"
-      parent: "Movies"
+      parent: "Expanded Universe"
       target: "_self"
     - text: "Cartoons"
       url: "/wiki/cartoons"
@@ -92,61 +179,9 @@ nav_links:
       url: "/wiki/ghostbusters-night-shift"
       parent: "Cartoons"
       target: "_self"
-    - text: "Shopping"
-      url: "/shop"
+    - text: "Franchises"
+      url: "/fans/franchises"
       parent: ""
-      target: "_self"
-    - text: "Browse the catalog"
-      url: "/shop/catalog/"
-      parent: "Shopping"
-      target: "_self"
-    - text: "Pack Parts"
-      url: "/shop/catalog/pack-parts/"
-      parent: "Shopping"
-      target: "_self"
-    - text: "Uniforms"
-      url: "/shop/catalog/uniform/"
-      parent: "Shopping"
-      target: "_self"
-    - text: "Trap Parts"
-      url: "/shop/catalog/trap-parts/"
-      parent: "Shopping"
-      target: "_self"
-    - text: "Goggle Parts"
-      url: "/shop/catalog/goggle-parts/"
-      parent: "Shopping"
-      target: "_self"
-    - text: "Blower Parts"
-      url: "/shop/catalog/blower-parts/"
-      parent: "Shopping"
-      target: "_self"
-    - text: "Merchandise"
-      url: "/shop/catalog/merchandise/"
-      parent: "Shopping"
-      target: "_self"
-    - text: "Comic Books"
-      url: "/shop/catalog/comics/"
-      parent: "Shopping"
-      target: "_self"
-    - text: "Lapel Pins"
-      url: "/shop/catalog/lapel-pins/"
-      parent: "Shopping"
-      target: "_self"
-    - text: "T-Shirts"
-      url: "/shop/catalog/shirts/"
-      parent: "Shopping"
-      target: "_self"
-    - text: "Wiki"
-      url: "/wiki"
-      parent: ""
-      target: "_self"
-    - text: "Gallery"
-      url: "/gallery"
-      parent: ""
-      target: "_self"
-    - text: "Reference Section"
-      url: "/gallery/reference-photos"
-      parent: "Gallery"
       target: "_self"
     - text: "Fans"
       url: "/fans"
@@ -192,10 +227,6 @@ nav_links:
       url: "/fans/directory"
       parent: "Fans"
       target: "_self"
-    - text: "Forum"
-      url: "/"
-      parent: ""
-      target: "_self"
   schema:
     name: "navigation link"
     properties:
@@ -212,7 +243,7 @@ nav_links:
           max_length: 2048
       parent:
         type: string
-        description: "Leave empty for top-level items. Set to parent item's text for dropdown children."
+        description: "Leave empty for top-level items. Set to the parent item's text for its submenu rows (a row whose url is \"#\" is a group heading, and its own children name it as parent). The item whose url is \"/\" is the forum: it is marked current, and its children's paths stay on the forum (\"/latest\"); every other path goes to the main site."
       target:
         type: enum
         default: _self
@@ -250,7 +281,7 @@ social_links:
       icon:
         type: string
         required: true
-        description: "Font Awesome icon name (e.g., fab-instagram)"
+        description: "Font Awesome icon name (e.g., fab-instagram). Not drawn at present: the footer lists social links by name, as the main site does."
 
 svg_icons:
   type: list
@@ -259,21 +290,53 @@ svg_icons:
   description: "FontAwesome icon classes used by social links. Add any new icons here so Discourse includes them in the icon sprite."
 
 footer_description:
-  default: "At GBFans.com, we\u2019re the largest community of passionate Ghostbusters fans, coming together to share news, stories, and resources about the franchise. We offer a Shop where fans can buy prop parts and merchandise, along with detailed tutorials and discussions to help build their own prop replicas like Proton Packs and Ghost Traps."
+  default: "At GBFans.com, we\u2019re the largest community of passionate Ghostbusters fans, here to share news, stories and resources. Our shop, tutorials and forum help you build your own Proton Pack or Ghost Trap."
   type: string
   description: "Community description shown in the footer branding section."
 
 footer_join_url:
   default: "/sign-up/"
   type: string
-  description: "URL for the JOIN US link in the footer (relative to site URL)."
+  description: "URL for the \"Join us!\" link in the footer (relative to site URL)."
+
+footer_support_links:
+  type: objects
+  default:
+    - text: "Contact support"
+      url: "/contact"
+    - text: "Order status"
+      url: "/shop/orders/lookup"
+    - text: "Recover account"
+      url: "/account-recovery"
+    - text: "Report a bug"
+      url: "/contact"
+  schema:
+    name: "support link"
+    properties:
+      text:
+        type: string
+        required: true
+        validations:
+          min_length: 1
+          max_length: 100
+      url:
+        type: string
+        required: true
+        validations:
+          max_length: 2048
 
 footer_legal_links:
   type: objects
   default:
-    - text: "Privacy Policy"
+    - text: "About"
+      url: "/about"
+    - text: "Shipping"
+      url: "/shop/shipping-policy"
+    - text: "Returns"
+      url: "/shop/return-policy"
+    - text: "Privacy"
       url: "/privacy-policy"
-    - text: "Terms of Service"
+    - text: "Terms"
       url: "/terms-of-service"
     - text: "DMCA"
       url: "/dmca"

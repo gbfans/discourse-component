@@ -16,33 +16,30 @@ Theme components are installed via ZIP upload or GitHub URL in Discourse Admin �
 ├── about.json                         # Component metadata (component: true)
 ├── settings.yml                       # Admin-configurable settings
 ├── common/
-│   └── common.scss                    # Hub file — imports all scss/ partials
-├── scss/
-│   ├── _tokens.scss                   # Design tokens, CSS custom properties
-│   ├── _layout.scss                   # html/body, page layout (1440px)
-│   ├── _top-bar.scss                  # Top utility bar
-│   ├── _social.scss                   # Social icon links (topbar + footer)
-│   ├── _header.scss                   # Sticky logo header, nav tile
-│   ├── _navigation.scss              # Desktop nav bar + dropdowns
-│   ├── _footer.scss                   # Footer branding + copyright
-│   ├── _discourse-header.scss         # Discourse header repositioning
-│   ├── _discourse-sidebar.scss        # Sidebar visibility + dark theme
-│   └── _discourse-overrides.scss      # Typography, buttons, focus, misc
+│   └── common.scss                    # The ONLY stylesheet: tokens, header, menu bar,
+│                                      # phone menu, footer, Discourse overrides
 ├── mobile/
-│   └── mobile.scss                    # Mobile-only style overrides
+│   └── mobile.scss                    # Intentionally empty (viewport_based_mobile_mode)
 └── javascripts/discourse/
+    ├── lib/
+    │   └── gbfans-urls.js             # Site URL helpers + nav_links tree builder
     ├── connectors/
     │   ├── above-site-header/
-    │   │   └── gbfans-header.gjs       # Header (top bar + logo + nav + style injection)
-    │   ├── before-main-outlet/
-    │   │   └── gbfans-small-sidebar.gjs # Small-screen sidebar (narrow desktop)
-    │   └── below-footer/
-    │       └── gbfans-footer.gjs       # Footer (branding + copyright)
+    │   │   └── gbfans-header.gjs      # Header row, caution stripe, menu bar or phone
+    │   │                              # menu, style injection, native-icon measuring
+    │   ├── below-footer/
+    │   │   └── gbfans-footer.gjs      # Footer (branding, search, links, copyright)
+    │   └── conditional-loading-spinner/
+    │       └── cyclotron-spinner.gjs  # Loading spinner
     └── components/
-        ├── gbfans-nav-desktop.gjs      # Desktop nav with hover dropdowns
-        ├── gbfans-small-sidebar.gjs    # Dark sidebar for narrow desktop
-        └── gbfans-social-icons.gjs     # Shared social icon links
+        ├── gbfans-header-search.gjs   # Forum search box (desktop row + phone overlay)
+        ├── gbfans-menu-bar.gjs        # 1024px and up: gray menu bar with dropdowns
+        └── gbfans-phone-menu.gjs      # Below 1024px: full-width phone menu
 ```
+
+The chrome is the site's redesigned header and footer (`site-header.tsx`,
+`main-navigation.tsx`, `site-footer.tsx` in the Next.js repo). There is no
+top bar: the site removed it, so the forum did too.
 
 ## How Settings Work
 
@@ -66,13 +63,13 @@ topLevel.map(item => ({
 }));
 ```
 
-Items with `url: "#"` and a `parent` are rendered as group headers (non-clickable separators like "Primary Universe").
+Items with `url: "#"` are rendered as group headers (non-clickable, like "Primary Universe"). A heading's own items name the heading as their `parent`, so the tree is up to three levels deep (Movies > Primary Universe > films), as on the site.
+
+The top-level item whose `url` is `/` is the forum itself: it and its children ("Latest topics", "Categories", "Chat") are forum-local paths and the item is marked current on every forum page. Every other relative URL is resolved against `gbfans_site_url`. `gbfansMenuTree()` in `lib/gbfans-urls.js` builds the tree.
 
 ### Social Links (`social_links`)
 
-Uses Font Awesome icons via Discourse's `icon` helper (imported from `discourse/helpers/d-icon`). Icon names use the FA prefix format: `fab-instagram`, `fab-facebook`, etc.
-
-New icons must also be added to the `svg_icons` setting so Discourse includes them in the icon sprite.
+The footer lists them by name as text links, as the site does. The `icon` field is kept for compatibility but is not drawn.
 
 ## Connector Outlets
 
@@ -81,9 +78,9 @@ which causes duplication on route transitions). Discourse auto-discovers connect
 
 | Outlet | Connector | Purpose |
 |--------|-----------|--------|
-| `above-site-header` | `connectors/above-site-header/gbfans-header.gjs` | Header + style injection |
-| `before-main-outlet` | `connectors/before-main-outlet/gbfans-small-sidebar.gjs` | Dark sidebar at narrow desktop |
-| `below-footer` | `connectors/below-footer/gbfans-footer.gjs` | Footer with branding |
+| `above-site-header` | `connectors/above-site-header/gbfans-header.gjs` | Header, menu bar / phone menu, style injection |
+| `below-footer` | `connectors/below-footer/gbfans-footer.gjs` | Footer |
+| `conditional-loading-spinner` | `connectors/conditional-loading-spinner/cyclotron-spinner.gjs` | Spinner |
 
 There is **no initializer**. All logic lives in the connector files. Dynamic CSS custom
 properties (image URLs) are injected from the header connector's constructor with an
@@ -91,29 +88,55 @@ ID-based dedup guard. This matches the `discourse-header-submenus` architecture 
 
 ## Responsive Behavior
 
-**Always use `this.site.mobileView` for show/hide logic**, not CSS media queries.
+The layout switches at the site's 1024px, not at Discourse's mobile flag. The
+header connector tracks `(max-width: 1023.98px)` with `matchMedia` and renders
+either the desktop row and menu bar or the phone row and phone menu, so the
+two never both exist in the DOM. It also sets `html.gbfans-narrow` for the one
+native element the stylesheet has to hide (Discourse's chat icon, which the
+narrow row has no room for; chat stays in the Forum submenu).
 
-Discourse loads `mobile/mobile.scss` only for actual mobile user agents. Chrome's responsive mode does NOT trigger mobile SCSS loading. The `this.site.mobileView` property in components matches Discourse's mobile detection.
-
-CSS `@media` queries are fine for sizing adjustments (logo dimensions, padding) within elements that are already visible.
+Use JS (`isNarrow`, `this.site.mobileView`) for show/hide, not CSS media
+queries. `@media` is fine for sizing (logo width, row height, padding).
 
 ## CSS Conventions
 
 - All custom properties use `--gbfans-*` prefix
 - Class names use BEM-style: `.gbfans-component__element--modifier`
 - Design tokens in `:root` match the Next.js site's `globals.css`
-- `--gbfans-chrome-height` controls sticky offsets (108px desktop, 70px mobile)
+- Heights match the site's `--header-height` / `--sticky-chrome-height`:
+  `--gbfans-chrome-height` is the sticky header (84px from 1024px: 2px red
+  line + 74px row + 8px caution stripe; 70px below), `--gbfans-total-chrome`
+  adds the 45px menu bar (129px; 70px below, where there is no menu bar).
+  `--header-offset` follows `--gbfans-total-chrome`.
 
 ## Discourse Header Integration (Issue 3)
 
-Discourse's native header icons (search, chat, notifications, profile) are repositioned into the GBFans top bar using CSS:
+Discourse's native header icons (chat, notifications, account menu, or the
+visitor's Log In / Sign Up) are lifted into the right end of the GBFans header
+row with CSS:
 
-- `.d-header-wrap` is absolutely positioned at `top: 0; right: 0; height: 40px`
-- `.d-header` is made transparent with `height: 40px`
-- `pointer-events: none` on the wrapper, `auto` on `.d-header-icons`
-- On mobile, `mobile.scss` resets these to normal positioning
+- `.d-header-wrap` is `position: fixed` at `top: 2px`, as tall as the row, and
+  right-aligned to the 1440px page (`right: max(0px, (100% - 1440px) / 2)`)
+- `.d-header` is transparent; `pointer-events: none` on the wrapper, `auto` on
+  the icons, buttons and panels
+- The header connector measures the icons' width (ResizeObserver) into
+  `--gbfans-native-icons-width`, and the row reserves that much padding so the
+  search box never runs under them
+- The native search icon is hidden: the row's own search box searches the
+  forum (`/search?q=`). The site title is hidden: the logo replaces it
+- Log In / Sign Up are styled as the site's "Sign in" text and red "Join free"
 
 Do NOT try to recreate Discourse's auth, search, or notifications. Use CSS to reposition the native widgets.
+
+## What the forum cannot match
+
+- **Cart count.** The site's cart lives on the site's origin; the forum shows
+  the cart icon linking to `cart_url`, without a count.
+- **Supporter message.** The forum has no membership data, only groups. Set
+  `supporting_group_ids` to the supporter groups; while it is empty the
+  menu-bar message is hidden for signed-in members.
+- **Theme toggle and Cookie settings.** Discourse owns color scheme choice
+  (Preferences > Interface) and has no cookie banner from the site.
 
 ## Sidebar Behavior (Issue 4)
 
@@ -126,14 +149,14 @@ On mobile, the sidebar toggle is visible and Discourse's native hamburger behavi
 1. Build a ZIP: `zip -r gbfans-theme.zip about.json settings.yml common/ mobile/ javascripts/`
 2. Upload in Discourse Admin → Customize → Themes → Install → From file
 3. Add the component to your active theme
-4. Test in desktop browser AND actual mobile device (Chrome responsive mode won't load mobile SCSS)
+4. Test in a desktop browser at 1440px and 1024px, at 390px, AND on an actual phone
 5. Change settings in Admin → Customize → Themes → GBFans Theme → Settings
 
 ## Common Pitfalls
 
 - **Don't use `@service siteSettings`** — use the global `settings` object
-- **Don't use CSS media queries for showing/hiding sections** — use `this.site.mobileView`
+- **Don't use CSS media queries for showing/hiding sections** — use `isNarrow` / `this.site.mobileView`
 - **Don't use `api.renderInOutlet()`** — use connector directories instead (prevents duplication on route transitions)
 - **Don't use `iconNode()`** — use `icon()` helper imported from `discourse/helpers/d-icon`
-- **Mobile SCSS only loads for mobile user agents** — Chrome responsive mode won't trigger it
+- **`mobile/mobile.scss` stays empty** — every style is in `common/common.scss`
 - **New FA icons must be in the `svg_icons` setting** — otherwise they won't appear in Discourse's icon sprite

@@ -4,14 +4,14 @@ A branded header and footer for the GBFans Discourse forum, matching the design 
 
 ## Features
 
-- Branded top bar with configurable CTA and social links
-- Sticky logo header with responsive sizing
-- Desktop navigation bar with hover dropdown menus
-- Branded footer with community description, social links, and search
+- The site's header: red top line, black row with logo, forum search, cart and
+  Discourse's own notifications and account menu, and the caution stripe
+- The gray menu bar with dropdowns from 1024px, with the site's visitor /
+  member / supporter / admin message from 1200px
+- A full-width phone menu and phone search below 1024px
+- The site's footer: logo, blurb, social names, site search, support links,
+  legal links and copyright
 - All content configurable via Discourse admin settings
-- Pixel-perfect match to the Next.js site design
-- Mobile-responsive with Discourse-native mobile support
-- Discourse header icons (search, chat, profile) integrated into the top bar
 - Sidebar forced visible on desktop with proper sticky offset
 
 ## Installation
@@ -39,13 +39,17 @@ All settings are editable in Discourse Admin → Customize → Themes → GBFans
 | `brand_name` | string | Brand name for headings and alt text |
 | `logo_url` | string | Header logo path (appended to site URL) |
 | `footer_logo_url` | string | Footer logo path (appended to site URL) |
-| `top_bar_cta_text` | string | Call-to-action text in the top bar |
-| `top_bar_cta_url` | string | CTA link URL (relative to site URL) |
-| `nav_links` | objects | Navigation links with dropdown hierarchy |
-| `social_links` | objects | Social media links with FA icon names |
+| `nav_links` | objects | Menu links with dropdown hierarchy (same menu as the site) |
+| `menu_join_url` | string | Visitor "Join" link in the menu bar message |
+| `menu_supporting_url` | string | Member "Become a supporting member!" link |
+| `supporting_group_ids` | list | Forum group IDs counted as supporting members |
+| `cart_url` | string | Cart icon link (relative to site URL) |
+| `social_links` | objects | Social links, listed by name in the footer |
 | `svg_icons` | list | FA icon classes to include in the icon sprite |
-| `footer_description` | string | Community description in the footer |
-| `footer_join_url` | string | JOIN US link URL (relative to site URL) |
+| `footer_description` | string | Community blurb in the footer |
+| `footer_join_url` | string | "Join us!" link URL (relative to site URL) |
+| `footer_support_links` | objects | Footer support links (Contact support, Order status, ...) |
+| `footer_legal_links` | objects | Copyright-band links (About, Shipping, Returns, ...) |
 
 ### Navigation Links
 
@@ -70,13 +74,13 @@ To enable dark mode:
 
 `--gbfans-nav-bg` (the desktop nav bar) needs no admin configuration — it's computed as `color-mix(in srgb, var(--secondary) 92%, black 8%)`. Next.js's nav bar is always a shade darker than the surface behind it in both themes, which Discourse's auto-derived `-low`/`-high` shades can't express (they only ever interpolate between `primary` and `secondary`, so they can't go darker than `secondary` itself in dark mode). Earlier attempts assumed the color picker's "selected" and "hover" fields were also exposed as `--selected` / `--hover` CSS custom properties like `quaternary` is — they are not, at least not on Discourse's current color-scheme implementation; they read back empty. If you ever see a `--gbfans-*` token rendering as `unset`/inherited instead of a color, check the browser console for whether the palette var it depends on actually resolves (`getComputedStyle(document.documentElement).getPropertyValue('--the-var')`) before assuming it's a config problem.
 
-Brand-locked colors (the Ghostbusters red accent, the footer) don't flip between themes on the Next.js site either, so they stay literal `--gbfans-*` values rather than palette-derived ones. See the token comments in `common/common.scss` (and its mirror `scss/_tokens.scss`) for the full mapping.
+Brand-locked colors (the Ghostbusters red accent, the footer) don't flip between themes on the Next.js site either, so they stay literal `--gbfans-*` values rather than palette-derived ones. See the token comments in `common/common.scss` for the full mapping.
 
 ## Architecture
 
 - **Framework:** Discourse theme component (Glimmer/GJS)
 - **Outlets:** `above-site-header` (header), `below-footer` (footer)
-- **Responsive:** `this.site.mobileView` for show/hide, CSS `@media` for sizing
+- **Responsive:** 1024px switch tracked in JS for show/hide, CSS `@media` for sizing
 - **Styling:** SCSS with `--gbfans-*` CSS custom properties
 - **Icons:** Discourse `d-icon` helper (not inline SVGs)
 

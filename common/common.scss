@@ -2,16 +2,17 @@
 // GBFans Theme Component — Common Styles
 // =============================================================================
 // Pixel-perfect match to the Next.js site at gbfans.com.
-// Organized by section — see AGENTS.md for file structure docs.
-// Discourse theme components don't support SCSS @import from subdirectories,
-// so all styles live in this single file, organized with section headers.
+// This is the ONLY stylesheet the forum loads (mobile/mobile.scss is
+// intentionally empty). Discourse theme components don't support SCSS
+// @import from subdirectories, so all styles live in this single file,
+// organized with section headers. See AGENTS.md.
 // =============================================================================
 
 // =============================================================================
 // Design Tokens — matches Next.js globals.css @theme block
 // =============================================================================
 
-@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@200..700&display=swap");
 
 // -----------------------------------------------------------------------------
 // Dark mode: derive from the Discourse color palette, don't hardcode a parallel
@@ -92,19 +93,58 @@
 
   --gbfans-shadow-panel: 0 15px 35px rgba(0, 0, 0, 0.25);
 
-  // Sticky header height: border-top(2) + logo header(~90) + nav-tile(10) = 102
-  --gbfans-chrome-height: 102px;
+  // The redesign's chrome (main site globals.css): accent red, caution
+  // yellow, the light link red used on the dark header and footer, the
+  // white search fields and the gray menu's dark submenus. Brand-locked,
+  // the same in both themes, as on the site.
+  --gbfans-accent: #e51c24;
+  --gbfans-caution: #fcd11a;
+  --gbfans-link-on-dark: #ff6b6b;
+  --gbfans-field-bg: #ffffff;
+  --gbfans-field-ink: #141414;
+  --gbfans-field-placeholder: #5c5c58;
+  --gbfans-dropdown-bg: #333333;
+  --gbfans-dropdown-hover: #111111;
 
-  // Total sticky chrome: sticky header(102) + nav bar(50) = 152
-  --gbfans-total-chrome: 152px;
+  --gbfans-font-heading: "Oswald", "Arial Narrow", Arial, sans-serif;
+  --gbfans-font-body: "Inter", "Source Sans 3", system-ui, sans-serif;
 
-  // Chrome above #main-outlet at the top of the page: top bar (40, not sticky)
-  // + sticky chrome (152). Used to size full-page chat so it fills the viewport
-  // without the page itself scrolling.
-  --gbfans-viewport-chrome: calc(40px + var(--gbfans-total-chrome));
+  // Sizes (site: --height-header-row, --width-header-logo, ...).
+  --gbfans-row-height: 74px;
+  --gbfans-row-pad: clamp(10px, 2.4vw, 32px);
+  --gbfans-row-gap: 28px;
+  --gbfans-logo-width: 270px;
+  --gbfans-icon-size: 44px;
+  --gbfans-search-height: 48px;
+  --gbfans-nav-height: 44px;
+  --gbfans-footer-pad: clamp(16px, 2.4vw, 32px);
+
+  // Sticky header: red line (2) + row (74) + caution stripe (8) = 84
+  --gbfans-chrome-height: 84px;
+
+  // Total sticky chrome: header (84) + menu bar (44 + 1 border) = 129
+  --gbfans-total-chrome: 129px;
+
+  // Chrome above #main-outlet at the top of the page. The header is the
+  // first thing on the page, so this is the sticky chrome. Sizes full-page
+  // chat so it fills the viewport without the page itself scrolling.
+  --gbfans-viewport-chrome: var(--gbfans-total-chrome);
 
   // Override Discourse's header offset for sidebar/timeline sticky positioning.
   --header-offset: var(--gbfans-total-chrome) !important;
+}
+
+// Below 1024px: a 60px row (70px with line and stripe) and no menu bar, so
+// the header is the whole sticky chrome. Matches the site's 1023.98px band.
+@media (max-width: 1023.98px) {
+  :root {
+    --gbfans-row-height: 60px;
+    --gbfans-row-gap: 6px;
+    --gbfans-logo-width: 132px;
+    --gbfans-chrome-height: 70px;
+    --gbfans-total-chrome: 70px;
+    --header-offset: 70px !important;
+  }
 }
 
 // =============================================================================
@@ -132,598 +172,909 @@ body {
 }
 
 // =============================================================================
-// Top Bar — desktop only, component uses this.site.mobileView to hide on mobile
+// Header — matches the main site's components/layout/site-header.tsx
 // =============================================================================
+// One sticky block that never changes shape on scroll: the 2px red line,
+// the black row (logo, forum search, cart, Discourse's own controls) and an
+// 8px caution stripe. 84px from 1024px (2 + 74 + 8), 70px below (2 + 60 + 8).
 
-.gbfans-top-bar {
-  background: var(--gbfans-header-bg);
-  color: var(--gbfans-header-text);
-  height: 40px;
-
-  // Hide entire top bar at narrow widths (matches Next.js max-md:hidden)
-  @media (max-width: 767px) {
-    display: none !important;
-  }
-}
-
-.gbfans-top-bar__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  padding-left: 20px;
-}
-
-.gbfans-top-bar__cta {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  text-transform: uppercase;
-
-  a {
-    color: var(--gbfans-header-text) !important;
-    text-decoration: none !important;
-
-    &:hover {
-      text-decoration: underline !important;
-      color: var(--gbfans-header-text) !important;
-    }
-  }
-}
-
-.gbfans-top-bar__right {
-  display: flex;
-  align-items: center;
-  // Reserve space for Discourse's header icons (search, chat, profile)
-  // absolutely positioned in the top bar via .d-header-wrap.
-  // 3 icons × 40px = 120px + 12px gap to match the Next.js site's
-  // spacing between social icons and the SearchTrigger button (px-5).
-  margin-right: 132px;
-
-  // At narrow widths, social icons are hidden and Discourse icons move
-  // to the logo row, so no reservation needed.
-  @media (max-width: 767px) {
-    margin-right: 0;
-  }
-}
-
-// =============================================================================
-// Social Links — shared between topbar and footer
-// =============================================================================
-
-.gbfans-social {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gbfans-social__link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  text-decoration: none !important;
-
-  svg,
-  .d-icon {
-    width: 18px;
-    height: 18px;
-    fill: currentColor;
-  }
-}
-
-// Topbar variant — hidden below 768px (matches Next.js max-md:hidden)
-.gbfans-social--topbar {
-  @media (max-width: 767px) {
-    display: none !important;
-  }
-}
-
-.gbfans-social--topbar .gbfans-social__link {
-  color: var(--gbfans-header-text) !important;
-  opacity: 0.85;
-
-  &:hover {
-    opacity: 1;
-    color: var(--gbfans-brand-hover) !important;
-  }
-}
-
-// Footer variant
-.gbfans-social--footer {
-  gap: 12px;
-  margin-top: 16px;
-
-  .gbfans-social__link {
-    width: 32px;
-    height: 32px;
-    color: var(--gbfans-footer-text) !important;
-    opacity: 0.7;
-
-    &:hover {
-      opacity: 1;
-      color: var(--gbfans-footer-text) !important;
-    }
-  }
-}
-
-// =============================================================================
-// Sticky Logo Header — matches Next.js sticky top-0 z-200
-// =============================================================================
-
-.gbfans-sticky-header {
+.gbfans-header {
   position: sticky;
   top: 0;
   z-index: 1100;
-  border-top: 2px solid var(--gbfans-brand);
+  box-sizing: border-box;
+  height: var(--gbfans-chrome-height);
+  background: var(--gbfans-header-bg);
+  border-top: 2px solid var(--gbfans-accent);
 }
 
-.gbfans-logo-header {
+.gbfans-header__row {
+  display: flex;
+  align-items: center;
+  height: var(--gbfans-row-height);
+  column-gap: var(--gbfans-row-gap);
+  padding-left: var(--gbfans-row-pad);
+  // Discourse's chat, notifications and account sit over the right end of
+  // this row (see "Discourse header" below); keep clear of them, one gap
+  // away as if they were the row's own last item.
+  padding-right: calc(var(--gbfans-row-pad) + var(--gbfans-native-icons-width, 0px) + var(--gbfans-row-gap));
+}
+
+.gbfans-header__logo-link {
+  display: block;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.gbfans-header__logo {
+  display: block;
+  width: var(--gbfans-logo-width);
+  height: auto;
+
+  @media (max-width: 374.98px) {
+    width: 112px;
+  }
+}
+
+.gbfans-header__search {
+  position: relative;
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.gbfans-header__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--gbfans-icon-size);
+  height: var(--gbfans-icon-size);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--gbfans-header-text) !important;
+  cursor: pointer;
+
+  &:hover {
+    background: transparent;
+    color: var(--gbfans-header-text) !important;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff !important;
+    outline-offset: 2px;
+  }
+}
+
+.gbfans-header__menu-button {
+  margin-left: -6px;
+}
+
+.gbfans-header__search-button {
+  margin-left: auto;
+}
+
+// Phone search covers the page under the header rather than pushing it down.
+.gbfans-header__phone-search {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 1150;
+  max-height: calc(100dvh - var(--gbfans-chrome-height));
+  overflow-y: auto;
+  padding: 10px;
   background: var(--gbfans-header-bg);
 }
 
-.gbfans-logo-header__inner {
+.gbfans-header__native-slot {
+  display: none;
+}
+
+// The header search box (white field, red Search button).
+.gbfans-search {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
-}
+  margin: 0;
+  border-radius: 2px;
 
-.gbfans-logo-link {
-  display: inline-flex;
-  align-items: center;
-  padding: 16px 0;
-}
-
-.gbfans-logo {
-  display: block;
-  width: 400px;
-  height: 58px;
-  object-fit: contain;
-
-  @media (max-width: 1023px) {
-    width: 350px;
-    height: 50px;
-  }
-
-  @media (max-width: 767px) {
-    width: 250px;
-    height: 36px;
-  }
-
-  @media (max-width: 639px) {
-    width: 200px;
-    height: 29px;
+  &:focus-within {
+    outline: 2px solid var(--gbfans-caution);
   }
 }
 
-.gbfans-ad-slot {
-  width: 468px;
-  height: 60px;
+.gbfans-search__input {
+  flex: 1;
+  min-width: 0;
+  height: var(--gbfans-search-height) !important;
+  margin: 0 !important;
+  padding: 0 14px 0 18px !important;
+  border: 0 !important;
+  border-radius: 2px 0 0 2px !important;
+  background: var(--gbfans-field-bg) !important;
+  color: var(--gbfans-field-ink) !important;
+  font-family: var(--gbfans-font-body) !important;
+  font-size: 17px !important;
+  text-overflow: ellipsis;
+  box-shadow: none !important;
+  outline: none !important;
+
+  &::placeholder {
+    color: var(--gbfans-field-placeholder);
+    opacity: 1;
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.gbfans-search__button {
+  display: flex;
   flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  height: var(--gbfans-search-height);
+  padding: 0 20px;
+  border: 0;
+  border-radius: 0 2px 2px 0;
+  background: var(--gbfans-accent);
+  color: #ffffff;
+  font-family: var(--gbfans-font-heading);
+  font-size: 19px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--gbfans-brand-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff !important;
+    outline-offset: 2px;
+  }
 }
 
-.gbfans-nav-tile {
-  height: 10px;
-  // Hazard-tape divider rendered as a CSS gradient (matches the Next.js
-  // CautionStripe component: 135deg, 29px bands, 82px tile). Replaces the
-  // legacy nav-tile.png image so the two sites share one source of truth.
-  background-image: repeating-linear-gradient(135deg, #fcd11a 0 29px, #0a0a0a 29px 58px);
-  background-size: 82px 82px;
+// Caution stripe: <CautionStripe height={8} size={18} /> on the site.
+.gbfans-caution-stripe {
+  height: 8px;
+  background-image: repeating-linear-gradient(135deg, var(--gbfans-caution) 0 18px, #0a0a0a 18px 36px);
+  background-size: 51px 51px;
 }
 
 // =============================================================================
-// Main Navigation — desktop only, component uses this.site.mobileView
+// Menu bar — 1024px and up; matches main-navigation.tsx's desktop bar
 // =============================================================================
 
-.gbfans-main-nav {
-  background: var(--gbfans-nav-bg);
-  border-bottom: 1px solid var(--gbfans-nav-border);
+.gbfans-menu-bar {
   position: sticky;
   top: var(--gbfans-chrome-height);
   z-index: 1050;
-
-  // Hide desktop nav at narrow widths where it wraps awkwardly.
-  // Matches Next.js max-md:hidden on the desktop navigation.
-  @media (max-width: 767px) {
-    display: none !important;
-  }
+  display: flex;
+  align-items: stretch;
+  height: var(--gbfans-nav-height);
+  padding: 0 clamp(4px, 1.5vw, 20px);
+  background: var(--gbfans-nav-bg);
+  border-bottom: 1px solid var(--gbfans-nav-border);
+  font-family: var(--gbfans-font-heading);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 27px;
+  white-space: nowrap;
 }
 
-.gbfans-nav-list {
+.gbfans-menu-bar__list {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   margin: 0;
   padding: 0;
   list-style: none;
-  min-height: 50px;
 }
 
-.gbfans-nav-item {
+.gbfans-menu-bar__item {
+  position: relative;
+  display: flex;
+  align-items: center;
   margin: 0;
-  padding: 0;
-}
 
-.gbfans-nav-item__link {
-  display: block;
-  height: 50px;
-  line-height: 50px;
-  padding: 0 20px;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 1.25rem;
-  font-weight: 400;
-  white-space: nowrap;
-  color: var(--gbfans-nav-text) !important;
-  text-decoration: none !important;
-  transition: background-color 0.15s ease;
-
-  &:hover {
-    background: var(--gbfans-nav-hover-bg);
-    color: var(--gbfans-nav-text) !important;
+  &.is-current {
+    box-shadow: inset 0 -4px 0 var(--gbfans-accent);
   }
 }
 
-// Forum link — current page indicator
-.gbfans-nav-item__link--forum {
-  color: var(--gbfans-nav-active) !important;
+.gbfans-menu-bar__link {
+  display: block;
+  padding: 8px 12px;
+  color: var(--gbfans-nav-text) !important;
+  text-decoration: none !important;
+
+  &.has-toggle {
+    padding-right: 0;
+  }
+
+  &:hover {
+    color: var(--gbfans-nav-active) !important;
+  }
 }
 
-// =============================================================================
-// Navigation Dropdowns — CSS-only hover, matches Next.js
-// =============================================================================
+.gbfans-menu-bar__toggle {
+  width: 28px;
+  height: 100%;
+  padding: 0 8px 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--gbfans-nav-text);
+  font-family: var(--gbfans-font-body);
+  font-size: 15px;
+  cursor: pointer;
 
-.gbfans-nav-item.has-dropdown {
-  position: relative;
+  &:hover {
+    background: transparent;
+  }
 }
 
-.gbfans-nav-dropdown {
-  display: none;
+.gbfans-submenu {
   position: absolute;
   top: 100%;
   left: 0;
-  min-width: 220px;
-  background: #333333;
   z-index: 1060;
+  display: none;
   flex-direction: column;
-  padding: 0;
+  min-width: 220px;
   margin: 0;
+  padding: 0;
   list-style: none;
+  background: var(--gbfans-dropdown-bg);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  font-family: var(--gbfans-font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.25;
 }
 
-.gbfans-nav-item.has-dropdown:hover > .gbfans-nav-dropdown,
-.gbfans-nav-item.has-dropdown:focus-within > .gbfans-nav-dropdown {
+.gbfans-submenu--nested {
+  top: 0;
+  left: 100%;
+}
+
+.gbfans-menu-bar__item:hover > .gbfans-submenu,
+.gbfans-menu-bar__item:focus-within > .gbfans-submenu,
+.gbfans-menu-bar__item.is-open > .gbfans-submenu,
+.gbfans-submenu__item.has-children:hover > .gbfans-submenu,
+.gbfans-submenu__item.has-children:focus-within > .gbfans-submenu {
   display: flex;
 }
 
-.gbfans-nav-dropdown__link {
+.gbfans-submenu__item {
+  position: relative;
+  margin: 0;
+}
+
+.gbfans-submenu__link {
   display: block;
   padding: 12px 16px;
   color: #ffffff !important;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.9375rem;
-  font-weight: 400;
-  line-height: 1.3;
   white-space: nowrap;
   text-decoration: none !important;
 
   &:hover {
-    background: #111111;
+    background: var(--gbfans-dropdown-hover);
+    color: #ffffff !important;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff !important;
+    outline-offset: -2px;
   }
 }
 
-.gbfans-nav-dropdown__header {
+.gbfans-submenu__heading {
   display: block;
-  padding: 10px 16px 4px;
-  color: #999999;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.75rem;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.1);
+  color: #ffffff;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
-.gbfans-nav-arrow {
+.gbfans-submenu__more {
+  margin-left: 4px;
   font-size: 0.7em;
   opacity: 0.6;
-  margin-left: 4px;
+}
+
+.gbfans-menu-bar__message {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  padding-right: 12px;
+  font-family: var(--gbfans-font-body);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.gbfans-menu-bar__message-link {
+  color: var(--gbfans-nav-active) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+
+  &--strong {
+    font-weight: 600;
+  }
+}
+
+.gbfans-menu-bar__thanks {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gbfans-text-muted);
+}
+
+.gbfans-menu-bar__admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 2px;
+  background: var(--gbfans-text);
+  color: var(--gbfans-surface) !important;
+  font-weight: 700;
+  text-decoration: none !important;
+
+  &:hover {
+    opacity: 0.9;
+  }
 }
 
 // =============================================================================
-// Footer — matches site-footer.tsx exactly
+// Phone menu — below 1024px; matches main-navigation.tsx's phone menu
 // =============================================================================
 
-.gbfans-footer-branding {
+// An overlay under the header, as on the site: it covers the page instead
+// of pushing it down, and the page under it is scroll-locked.
+.gbfans-phone-menu {
+  position: fixed;
+  top: var(--gbfans-chrome-height);
+  right: 0;
+  left: 0;
+  z-index: 1150;
+  max-height: calc(100dvh - var(--gbfans-chrome-height));
+  overflow-y: auto;
+  background: var(--gbfans-header-bg);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+html.gbfans-scroll-locked {
+  overflow: hidden !important;
+}
+
+.gbfans-phone-menu__list,
+.gbfans-phone-menu__sub {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gbfans-phone-menu__list > li,
+.gbfans-phone-menu__sub > li {
+  margin: 0;
+}
+
+.gbfans-phone-menu__item {
+  display: flex;
+  align-items: stretch;
+}
+
+.gbfans-phone-menu__row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--gbfans-header-text) !important;
+  font-family: var(--gbfans-font-heading);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 28px;
+  text-decoration: none !important;
+
+  &.is-current {
+    color: var(--gbfans-link-on-dark) !important;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff !important;
+    outline-offset: -2px;
+  }
+}
+
+.gbfans-phone-menu__toggle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0;
+  background: transparent;
+  color: var(--gbfans-header-text);
+  font-family: var(--gbfans-font-body);
+  font-size: 20px;
+  cursor: pointer;
+
+  &:hover {
+    background: transparent;
+    color: var(--gbfans-header-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff !important;
+    outline-offset: -2px;
+  }
+}
+
+.gbfans-phone-menu__sub {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.gbfans-phone-menu__sub-row,
+.gbfans-phone-menu__heading {
+  display: block;
+  padding: 12px 20px 12px 34px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  font-family: var(--gbfans-font-body);
+  font-size: 15px;
+}
+
+.gbfans-phone-menu__sub-row {
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-decoration: none !important;
+
+  &:hover {
+    color: #ffffff !important;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff !important;
+    outline-offset: -2px;
+  }
+}
+
+.gbfans-phone-menu__heading {
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 700;
+}
+
+.gbfans-phone-menu__sub--deep .gbfans-phone-menu__sub-row {
+  padding-left: 48px;
+}
+
+// =============================================================================
+// Footer — matches the main site's components/layout/site-footer.tsx
+// =============================================================================
+
+.gbfans-footer {
+  overflow: hidden;
+}
+
+.gbfans-footer__branding {
   position: relative;
-  z-index: 1;
-  background-color: var(--gbfans-footer-branding-bg);
+  background: var(--gbfans-footer-branding-bg);
   color: var(--gbfans-footer-text);
+  font-family: var(--gbfans-font-body);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-// Decorative Mini-Pufts mascot that straddles the branding/copyright
-// divide: the top 60px sits in the branding row and the lower 90px hangs
-// down into the copyright row. Matches the footer mascot on the Next.js
-// site. The image is 114x150; bottom: -90px drops it 90px past the
-// section edge, leaving 60px above. z-index keeps it behind the branding
-// content while still painting over the copyright row below.
-.gbfans-footer-branding::after {
-  content: "";
+.gbfans-footer__branding-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 44px;
+  row-gap: 20px;
+  padding: 24px 16px 24px var(--gbfans-footer-pad);
+
+  @media (min-width: 768px) {
+    padding-right: 190px;
+  }
+}
+
+.gbfans-footer__logo {
+  display: block;
+  flex-shrink: 0;
+  width: 132px;
+  height: auto;
+}
+
+.gbfans-footer__about {
+  display: flex;
+  flex: 999 1 400px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.gbfans-footer__blurb {
+  max-width: 72ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.gbfans-footer__join {
+  color: var(--gbfans-footer-heading) !important;
+  font-weight: 700;
+  text-decoration: underline !important;
+
+  &:hover {
+    color: var(--gbfans-link-on-dark) !important;
+  }
+}
+
+.gbfans-footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+
+  li {
+    margin: 0;
+  }
+
+  .gbfans-footer__link {
+    display: inline-block;
+  }
+}
+
+.gbfans-footer__tools {
+  display: flex;
+  flex: 1 1 380px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.gbfans-footer__search {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+}
+
+.gbfans-footer__search-input {
+  flex: 1;
+  min-width: 0;
+  height: 46px !important;
+  margin: 0 !important;
+  padding: 0 18px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--gbfans-field-bg) !important;
+  color: var(--gbfans-field-ink) !important;
+  font-family: var(--gbfans-font-body) !important;
+  font-size: 17px !important;
+  box-shadow: none !important;
+
+  &::placeholder {
+    color: var(--gbfans-field-placeholder);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gbfans-link-on-dark) !important;
+    outline-offset: 2px;
+  }
+}
+
+.gbfans-footer__search-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--gbfans-accent);
+  color: #ffffff;
+  font-family: var(--gbfans-font-heading);
+  font-size: 19px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--gbfans-brand-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffffff !important;
+    outline-offset: 2px;
+  }
+}
+
+// The word is visually hidden on small phones (sm:sr-only on the site).
+.gbfans-footer__search-word {
+  @media (max-width: 639.98px) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+.gbfans-footer__support,
+.gbfans-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 18px;
+}
+
+.gbfans-footer__link {
+  padding: 8px 0;
+  color: var(--gbfans-footer-heading) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: var(--gbfans-link-on-dark) !important;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gbfans-link-on-dark) !important;
+    outline-offset: 2px;
+  }
+}
+
+// Decorative Mini-Pufts: hangs from the branding band over the copyright band.
+.gbfans-footer__pufts {
   position: absolute;
   right: 0;
   bottom: -90px;
-  z-index: -1;
+  z-index: 1;
   width: 114px;
   height: 150px;
   background-image: var(--gbfans-footer-bg-url, url("https://www.gbfans.com/gbfans-mini-pufts.png"));
   background-repeat: no-repeat;
-  background-position: bottom right;
+  background-position: right bottom;
   background-size: contain;
   pointer-events: none;
-}
 
-.gbfans-footer-branding__inner {
-  display: grid;
-  grid-template-columns: 27% 46% 27%;
-  gap: 0;
-  padding: 24px 32px 32px;
-
-  @media (max-width: 767px) {
-    grid-template-columns: 1fr;
-    padding: 24px 20px 32px;
+  @media (max-width: 767.98px) {
+    bottom: -60px;
+    width: 84px;
+    height: 110px;
   }
 }
 
-.gbfans-footer-logo {
-  display: block;
-  max-width: 160px;
-  margin-top: 20px;
-}
-
-.gbfans-footer-description {
-  padding: 20px 20px;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.9375rem;
-  line-height: 1.7;
-  color: var(--gbfans-footer-text);
-
-  @media (max-width: 767px) {
-    padding: 20px 0;
-  }
-}
-
-.gbfans-footer-join {
-  color: var(--gbfans-brand) !important;
-  font-weight: 700;
-  text-decoration: none !important;
-
-  &:hover {
-    color: var(--gbfans-brand-hover) !important;
-    text-decoration: underline !important;
-  }
-}
-
-.gbfans-footer-search-heading {
-  display: block;
-  font-weight: 700;
-  font-size: 0.9375rem;
-  text-transform: uppercase;
-  color: var(--gbfans-footer-heading);
-  margin-top: 20px;
-}
-
-.gbfans-footer-search {
-  position: relative;
-  margin-top: 20px;
-  border: 1px solid var(--gbfans-footer-input-border);
-  background: var(--gbfans-footer-input-bg);
-}
-
-.gbfans-footer-search__input {
-  width: 100%;
-  border: none;
-  background: transparent;
-  color: #eeeeee;
-  padding: 12px 40px 12px 16px;
-  font-size: 0.9375rem;
-  font-family: Arial, Helvetica, sans-serif;
-  outline: none;
-
-  &::placeholder {
-    color: #888888;
-  }
-
-  &:focus {
-    outline: 2px solid var(--gbfans-brand);
-    outline-offset: 2px;
-  }
-}
-
-.gbfans-footer-search__button {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  border: none;
-  background: none;
-  color: var(--gbfans-footer-text);
-  cursor: pointer;
-  padding: 0;
-  font-size: 1rem;
-
-  &:hover {
-    color: var(--gbfans-brand);
-  }
-}
-
-.gbfans-footer-copyright {
+.gbfans-footer__copyright {
   background: var(--gbfans-footer-copyright-bg);
-  color: #cccccc;
-  font-size: 0.8125rem;
-  line-height: 1.8;
+  color: var(--gbfans-footer-text);
+  font-family: var(--gbfans-font-body);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-.gbfans-footer-copyright__inner {
-  padding: 20px 32px;
+.gbfans-footer__copyright-inner {
+  padding: 10px 16px 18px var(--gbfans-footer-pad);
 
-  @media (max-width: 767px) {
-    padding: 20px;
+  @media (min-width: 768px) {
+    padding-right: 190px;
   }
 }
 
-// Legal links row (Privacy Policy, Terms of Service, DMCA) — matches
-// the "Legal links" nav in site-footer.tsx (my-2 flex flex-wrap gap-x-4 gap-y-1).
-.gbfans-footer-legal {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 16px;
-  row-gap: 4px;
-  margin: 8px 0;
-}
-
-.gbfans-footer-legal__link {
-  color: var(--gbfans-footer-text) !important;
-  text-decoration: none !important;
-
-  &:hover {
-    color: var(--gbfans-brand) !important;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--gbfans-brand);
-    outline-offset: 2px;
-  }
+.gbfans-footer__notice {
+  margin: 2px 0 0;
+  text-wrap: pretty;
 }
 
 // =============================================================================
-// Discourse Header — reposition native icons into GBFans top bar
+// Discourse header — native controls lifted into the GBFans header row
 // =============================================================================
+// Discourse's chat, notifications and account menu (or Sign Up / Log In
+// for a visitor) keep working; they are only moved. `.d-header-wrap` is
+// fixed over the right end of the sticky GBFans row, lined up with the
+// 1440px page at every width, so it never scrolls away. The header row
+// reserves their measured width (--gbfans-native-icons-width, written by
+// the header connector). The native search icon is hidden: the row's own
+// search box searches the forum.
 
-// Hide Discourse's default logo and topic breadcrumb (we have our own)
-.d-header .title {
-  display: none !important;
-}
-
+.d-header .title,
 .d-header .extra-info-wrapper {
   display: none !important;
 }
 
-// ── Wide desktop (≥768px): icons in top bar area ─────────────────────────────
-@media (min-width: 768px) {
-  .d-header-wrap {
-    position: absolute !important;
-    top: 0 !important;
-    right: 0 !important;
-    left: auto !important;
-    width: auto !important;
-    height: 40px !important;
-    z-index: 1200 !important;
-    pointer-events: none;
+.d-header-wrap {
+  position: fixed !important;
+  top: 2px !important;
+  right: max(0px, calc((100% - 1440px) / 2)) !important;
+  left: auto !important;
+  width: auto !important;
+  height: var(--gbfans-row-height) !important;
+  z-index: 1200 !important;
+  background: transparent !important;
+  pointer-events: none;
+}
+
+.d-header {
+  height: 100% !important;
+  min-height: unset !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  pointer-events: none;
+
+  > .wrap {
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 var(--gbfans-row-pad) 0 0;
   }
 
-  .d-header {
-    background: transparent !important;
-    border-bottom: none !important;
-    box-shadow: none !important;
-    height: 40px !important;
-    min-height: unset !important;
-    pointer-events: none;
-
-    > .wrap {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      height: 40px;
-      max-width: none;
-      padding: 0;
-    }
+  .contents {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    width: auto;
+    height: 100%;
+    margin: 0;
   }
 
-  .d-header .panel {
+  .panel {
     pointer-events: auto;
   }
+}
 
-  .d-header-icons {
-    pointer-events: auto;
+// Keep the icon row shown when Discourse docks a topic title on scroll.
+.d-header-icons {
+  display: flex !important;
+  gap: 4px;
+  pointer-events: auto;
 
-    .icon,
-    .header-dropdown-toggle,
-    .btn {
+  .search-dropdown {
+    display: none !important;
+  }
+
+  .icon,
+  .header-dropdown-toggle,
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--gbfans-icon-size);
+    height: var(--gbfans-icon-size);
+    border-radius: 4px;
+    color: #ffffff !important;
+
+    &:hover {
+      background: transparent !important;
       color: #ffffff !important;
-      border-radius: 0;
-      height: 40px;
-      width: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      &:hover {
-        color: var(--gbfans-brand) !important;
-      }
-
-      .d-icon {
-        color: inherit;
-        width: 14px;
-        height: 14px;
-      }
-
-      img.avatar {
-        width: 30px;
-        height: 30px;
-        border: 1px solid rgba(255, 255, 255, 0.3);
-      }
     }
 
-    // Profile button: match Next.js px-2 spacing (8px each side) around the avatar
-    .header-dropdown-toggle.current-user {
-      width: auto;
-      padding: 0 8px;
+    .d-icon {
+      width: 20px;
+      height: 20px;
+      color: inherit;
+    }
+
+    img.avatar {
+      width: 40px;
+      height: 40px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+    }
+  }
+
+  .header-dropdown-toggle.current-user {
+    margin-left: 4px;
+  }
+
+}
+
+// Below 1024px the row is full: chat is in the Forum submenu instead.
+// `gbfans-narrow` is set by the header connector.
+html.gbfans-narrow .d-header-icons .chat-header-icon {
+  display: none !important;
+}
+
+.header-sidebar-toggle {
+  pointer-events: auto;
+
+  .btn {
+    color: #ffffff !important;
+  }
+}
+
+// Visitor: "Log In" first, then the red sign-up button, as the site's
+// "Sign in" and "Join free".
+.d-header .header-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+
+  .login-button {
+    order: 1;
+    height: var(--gbfans-icon-size);
+    padding: 0 12px;
+    border: 0;
+    background: transparent !important;
+    color: #ffffff !important;
+    font-family: var(--gbfans-font-body);
+    font-size: 16px;
+    font-weight: 600;
+
+    .d-icon {
+      display: none;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .sign-up-button {
+    order: 2;
+    height: var(--gbfans-icon-size);
+    padding: 0 20px;
+    border: 0;
+    border-radius: 2px;
+    background: var(--gbfans-accent) !important;
+    color: #ffffff !important;
+    font-family: var(--gbfans-font-body);
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &:hover {
+      background: var(--gbfans-brand-hover) !important;
+    }
+
+    @media (max-width: 1023.98px) {
+      padding: 0 12px;
     }
   }
 }
 
-// ── Narrow/mobile (≤767px): fixed header bar below GBFans chrome ─────────────
-@media (max-width: 767px) {
-  :root {
-    // Narrower chrome: border-top(2) + logo(~60) + nav-tile(10) = 72
-    --gbfans-chrome-height: 72px;
-    --gbfans-total-chrome: 72px;
-    --header-offset: 72px !important;
-    // No top bar on mobile, so viewport chrome == sticky chrome.
-    --gbfans-viewport-chrome: var(--gbfans-total-chrome);
+// Narrow: Log In is a person icon, as the site's phone "Sign in". The label
+// stays in the accessibility tree (visually hidden, not display:none).
+html.gbfans-narrow .d-header .header-buttons .login-button {
+  width: var(--gbfans-icon-size);
+  padding: 0;
+
+  .d-icon {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    margin: 0;
   }
 
-  .gbfans-logo-header__inner {
-    padding: 0 12px;
+  .d-button-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
   }
+}
 
-  .gbfans-logo-link {
-    padding: 12px 0;
-  }
-
-  .gbfans-nav-tile {
-    height: 10px;
-  }
-
-  // overflow-x:hidden lives on html ONLY (not body, not #main-outlet-wrapper/
-  // #main-outlet). Per the CSS root-overflow-propagation rule, this needs
-  // exactly one of html/body to declare a non-visible overflow so it can
-  // substitute for the viewport's scrollport — setting it on both (or on
-  // body) makes body's own overflow-x:hidden literal instead of substituted,
-  // which (a) still clips Discourse's docked topic-progress widget
-  // (#topic-progress-wrapper, position: fixed) exactly as #main-outlet did,
-  // since it's ordinary block clipping regardless of the fixed element's
-  // containing block, and (b) forces body's overflow-y to auto (the spec's
-  // paired-axis rule), turning body into its own nested scroll container —
-  // which position:sticky elements (the sticky header/nav) then anchor to
-  // instead of the real viewport scroller, breaking sticky entirely.
-  // html-only avoids both: it prevents the horizontal scrollbar at the true
-  // viewport level without creating any nested clip/scroll box.
+// Narrow: page padding and the horizontal-scroll guard.
+@media (max-width: 767.98px) {
+  // overflow-x:hidden lives on html ONLY (not body, not #main-outlet). With
+  // it on both, body's own overflow becomes literal, which clips the docked
+  // topic-progress widget and turns body into a nested scroll container
+  // that the sticky header then anchors to instead of the viewport.
   html {
     overflow-x: hidden !important;
   }
@@ -737,72 +1088,6 @@ body {
   #main-outlet {
     max-width: 100% !important;
   }
-
-  // Icons sit on the logo row, pinned to the top-right of the viewport with
-  // position:fixed so they STAY put as the page scrolls — matching the sticky
-  // GBFans logo header (.gbfans-sticky-header, position:sticky top:0) they
-  // visually sit on. Unlike wide desktop — where these icons ride the
-  // non-sticky top bar and are MEANT to scroll away — mobile has no top bar,
-  // so they must remain reachable while scrolling. position:absolute would
-  // anchor them to <body> (position:relative) and scroll them off with it,
-  // which was the original bug. .d-header-wrap is a sibling of the GBFans
-  // header (not an ancestor), so fixing it here does not affect the sticky
-  // header's own flow.
-  .d-header-wrap {
-    position: fixed !important;
-    top: 0 !important;
-    right: 0 !important;
-    left: auto !important;
-    width: auto !important;
-    height: auto !important;
-    z-index: 1200 !important;
-    pointer-events: none;
-  }
-
-  .d-header {
-    background: transparent !important;
-    border-bottom: none !important;
-    box-shadow: none !important;
-    pointer-events: none;
-
-    > .wrap {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      max-width: none;
-      padding: 0;
-    }
-  }
-
-  .d-header .panel {
-    pointer-events: auto;
-  }
-
-  // Keep the header icon row visible while scrolling a topic. When Discourse
-  // "docks" the topic title into the header on scroll-down, core hides the
-  // adjacent icon row on mobile (`.d-header-icons` -> display:none) to free
-  // space for the title. This theme hides the docked title but still wants the
-  // icons (hamburger/search/chat/profile) reachable at all times, so keep the
-  // row shown. flex is its natural display; author !important beats core's
-  // non-important hide rule regardless of that rule's selector specificity.
-  .d-header-icons {
-    display: flex !important;
-  }
-
-  .d-header-icons,
-  .header-sidebar-toggle {
-    pointer-events: auto;
-
-    .icon,
-    .header-dropdown-toggle,
-    .btn {
-      color: #ffffff !important;
-
-      .d-icon {
-        color: inherit;
-      }
-    }
-  }
 }
 
 // ── Full-page chat ───────────────────────────────────────────────────────────
@@ -813,8 +1098,8 @@ body {
 // double scroll. Bound the chat to the space under the chrome so its own message
 // list scrolls internally and the page itself doesn't scroll.
 //
-// The native Discourse header stays repositioned in the top bar exactly as on
-// every other page. The chat renders its OWN channel navbar (.c-navbar), so we
+// The native Discourse header stays lifted into the GBFans header row exactly
+// as on every other page. The chat renders its OWN channel navbar (.c-navbar), so we
 // must NOT un-reposition .d-header here — doing that is what dropped a stray
 // second header bar into the layout in the bug report.
 body.has-full-page-chat {
@@ -1158,7 +1443,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 // Fullscreen composer: core only gives it `z-index: 1001`, but the GBFans
-// chrome sits above that — sticky header (1100), main nav (1050) and the
+// chrome sits above that — sticky header (1100), menu bar (1050) and the
 // repositioned Discourse header (`.d-header-wrap`, 1200). So in fullscreen
 // the composer's top control bar (fullscreen / minimize / close) is buried
 // behind the header and the top of the editor is clipped. Lift it above all
