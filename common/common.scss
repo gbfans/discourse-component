@@ -97,17 +97,24 @@
   --gbfans-shadow-panel: 0 15px 35px rgba(0, 0, 0, 0.25);
 
   // The redesign's chrome (main site globals.css): accent red, caution
-  // yellow, the light link red used on the dark header and footer, the
-  // white search fields and the gray menu's dark submenus. Brand-locked,
-  // the same in both themes, as on the site.
+  // yellow, the light link red used on the dark header and footer, and the
+  // gray menu's dark submenus. Brand-locked, the same in both themes, as on
+  // the site.
   --gbfans-accent: #e51c24;
   --gbfans-caution: #fcd11a;
   --gbfans-link-on-dark: #ff6b6b;
-  --gbfans-field-bg: #ffffff;
-  --gbfans-field-ink: #141414;
-  --gbfans-field-placeholder: #5c5c58;
   --gbfans-dropdown-bg: #333333;
   --gbfans-dropdown-hover: #111111;
+
+  // The search fields in the header and the footer, which are dark bands in
+  // both themes: a white field in light, a dark one in dark. Mixing white into
+  // --secondary leaves the light palette's white alone and lifts the dark
+  // palette's near-black to the site's #262626 (field) and #8a8a8a (border,
+  // so it only shows in dark).
+  --gbfans-field-bg: color-mix(in srgb, var(--secondary) 92.3%, white);
+  --gbfans-field-border: color-mix(in srgb, var(--secondary) 50%, white);
+  --gbfans-field-ink: var(--primary);
+  --gbfans-field-placeholder: color-mix(in srgb, var(--primary) 70%, var(--secondary));
 
   --gbfans-font-heading: "Oswald", "Arial Narrow", Arial, sans-serif;
   --gbfans-font-body: "Inter", "Source Sans 3", system-ui, sans-serif;
@@ -305,8 +312,9 @@ body {
   min-width: 0;
   height: var(--gbfans-search-height) !important;
   margin: 0 !important;
-  padding: 0 14px !important;
-  border: 0 !important;
+  padding: 0 13px !important;
+  border: 1px solid var(--gbfans-field-border) !important;
+  border-right: 0 !important;
   border-radius: 2px 0 0 2px !important;
   background: var(--gbfans-field-bg) !important;
   color: var(--gbfans-field-ink) !important;
@@ -568,8 +576,10 @@ body {
   height: 34px;
   padding: 0 16px;
   border-radius: 2px;
-  background: var(--gbfans-text);
-  color: var(--gbfans-surface) !important;
+  // The submenus' charcoal: one color that shows on the light bar and on the
+  // near-black dark one.
+  background: var(--gbfans-dropdown-bg);
+  color: #ffffff !important;
   font-weight: 700;
   text-decoration: none !important;
 
@@ -805,8 +815,9 @@ html.gbfans-scroll-locked {
   min-width: 0;
   height: 46px !important;
   margin: 0 !important;
-  padding: 0 18px !important;
-  border: 0 !important;
+  padding: 0 17px !important;
+  border: 1px solid var(--gbfans-field-border) !important;
+  border-right: 0 !important;
   border-radius: 0 !important;
   background: var(--gbfans-field-bg) !important;
   color: var(--gbfans-field-ink) !important;
@@ -993,6 +1004,16 @@ html.gbfans-scroll-locked {
   }
 }
 
+// Menus opened from inside the header or its navigation panel (color mode,
+// language, a sidebar section's "..."). Core draws them at the header's own
+// level, 1000. This header is at 1200, so they opened behind the panel they
+// belong to. Stays below modals (1300).
+.language-switcher-content,
+.fk-d-menu.interface-color-selector-content.-expanded,
+.fk-d-menu.sidebar-section-header-dropdown-menu-content {
+  z-index: 1210;
+}
+
 // Keep the icon row shown when Discourse docks a topic title on scroll.
 .d-header-icons {
   display: flex !important;
@@ -1124,11 +1145,21 @@ html.gbfans-narrow .d-header .header-buttons .login-button {
   width: var(--gbfans-icon-size);
   padding: 0;
 
+  // The site's outline person (components/layout/header-account.tsx). Masked,
+  // so it is the button's white: Discourse colors the icon of a primary button
+  // with the page background, near-black here in dark.
   .d-icon {
     display: inline-block;
     width: 22px;
     height: 22px;
     margin: 0;
+    color: inherit;
+    background: currentcolor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E") center / contain no-repeat;
+
+    use {
+      display: none;
+    }
   }
 
   .d-button-label {
@@ -1541,11 +1572,18 @@ input:is([type="button"], [type="submit"], [type="reset"]) {
 // repositioned Discourse header (`.d-header-wrap`, 1200). So in fullscreen
 // the composer's top control bar (fullscreen / minimize / close) is buried
 // behind the header and the top of the editor is clipped. Lift it above all
-// theme chrome — but below Discourse's own composer popups (toolbar menus
-// 1300, emoji picker 1700) so those still open on top — so fullscreen truly
-// covers the screen, as it does in stock Discourse.
+// theme chrome, but below modals (1300), so fullscreen truly covers the
+// screen, as it does in stock Discourse.
 .fullscreen-composer #reply-control.fullscreen {
   z-index: 1250 !important;
+}
+
+// The composer's own menus and the "press Esc" hint go above it. Core puts
+// them just over its own fullscreen composer, at 1001 to 1100.
+.fullscreen-composer .fk-d-menu,
+.fullscreen-composer .fk-d-menu[class*="toolbar-menu"],
+.composer-fullscreen-prompt {
+  z-index: 1260;
 }
 
 // Phones: the open composer fills the screen there too (core, below 40rem),
