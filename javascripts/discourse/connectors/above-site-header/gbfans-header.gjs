@@ -250,10 +250,11 @@ export default class GbfansHeaderConnector extends Component {
             aria-controls="gbfans-phone-menu"
             {{on "click" this.togglePhoneMenu}}
           >
+            {{! The same bars as Discourse's own menu icon at its 20px, and as the site's. }}
             {{#if this.phoneMenuOpen}}
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m4.7 4.7 10.6 10.6M15.3 4.7 4.7 15.3" /></svg>
             {{else}}
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+              <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.75h15M2.5 10h15M2.5 16.25h15" /></svg>
             {{/if}}
           </button>
         {{/if}}
