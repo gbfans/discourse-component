@@ -12,7 +12,7 @@ import { gbfansMainSiteUrl, gbfansMenuTree } from "../lib/gbfans-urls";
 const MESSAGE_QUERY = "(min-width: 1200px)";
 
 /**
- * The gray desktop menu bar (1024px and up), drawn as the main site's
+ * The gray menu bar (tablets and up), drawn as the main site's
  * `components/navigation/main-navigation.tsx`: each item with a submenu is
  * a link plus a separate ▾ button; submenus open on hover, on keyboard
  * focus and from the button, and Escape closes one and hands focus back.

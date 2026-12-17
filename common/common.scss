@@ -124,8 +124,12 @@
   // Sizes (site: --height-header-row, --width-header-logo, ...).
   --gbfans-row-height: 74px;
   --gbfans-row-pad: clamp(10px, 2.4vw, 32px);
-  --gbfans-row-gap: 28px;
-  --gbfans-logo-width: 350px;
+  // Full size from 1200px. Below that the logo and the gaps shrink with the
+  // window, down to 768px, to leave the search box a usable width. The site's
+  // formulas (--width-header-logo, --space-header-gap, --space-nav-item).
+  --gbfans-row-gap: clamp(16px, calc(16px + (100vw - 768px) * 0.047), 28px);
+  --gbfans-logo-width: clamp(200px, calc(200px + (100vw - 768px) * 0.3473), 350px);
+  --gbfans-nav-item-pad: clamp(8px, calc(8px + (100vw - 768px) * 0.03), 12px);
   --gbfans-icon-size: 44px;
   --gbfans-search-height: 40px;
   // Held for the controls right of the search box, however many there are, so
@@ -149,9 +153,11 @@
   --header-offset: var(--gbfans-total-chrome) !important;
 }
 
-// Below 1024px: a 60px row (70px with line and stripe) and no menu bar, so
-// the header is the whole sticky chrome. Matches the site's 1023.98px band.
-@media (max-width: 1023.98px) {
+// No menu bar: a 60px row (70px with line and stripe), so the header is the
+// whole sticky chrome. Phones, and a phone held sideways, where the 132px
+// header would take a third of the height. The site's `max-menubar:` and the
+// header connector's NARROW_QUERY: change all three together.
+@media (max-width: 767.98px), (max-width: 1023.98px) and (max-height: 499.98px) {
   :root {
     --gbfans-row-height: 60px;
     --gbfans-row-gap: 6px;
@@ -195,7 +201,8 @@ body {
 // =============================================================================
 // One sticky block that never changes shape on scroll: the 2px red line,
 // the black row (logo, forum search, Discourse's own controls) and an
-// 8px caution stripe. 84px from 1024px (2 + 74 + 8), 70px below (2 + 60 + 8).
+// 8px caution stripe. 84px with the menu bar (2 + 74 + 8), 70px without it
+// (2 + 60 + 8).
 
 .gbfans-header {
   position: sticky;
@@ -356,6 +363,19 @@ body {
     height: 17px;
   }
 
+  // Where the box is below its full 440px, the icon alone, so the field keeps
+  // the room. The word stays for screen readers.
+  @media (max-width: 1199.98px) {
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  }
+
   &:hover {
     background: var(--gbfans-brand-hover);
   }
@@ -374,7 +394,7 @@ body {
 }
 
 // =============================================================================
-// Menu bar — 1024px and up; matches main-navigation.tsx's desktop bar
+// Menu bar — tablets and up; matches main-navigation.tsx's desktop bar
 // =============================================================================
 
 .gbfans-menu-bar {
@@ -390,9 +410,10 @@ body {
   border-bottom: 1px solid var(--gbfans-nav-border);
   // 20px, the site's size. Menu text is in rem so it follows the member's
   // text size preference along with the rest of the forum. The menu fits
-  // from 1024px on the largest setting (25px).
+  // from 1024px on the largest setting (25px); on a tablet it grows as far as
+  // the window allows.
   font-family: var(--gbfans-font-heading);
-  font-size: 1.25rem;
+  font-size: min(1.25rem, 2.62vw);
   font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
@@ -419,7 +440,7 @@ body {
 
 .gbfans-menu-bar__link {
   display: block;
-  padding: 8px 12px;
+  padding: 8px var(--gbfans-nav-item-pad);
   color: var(--gbfans-nav-text) !important;
   text-decoration: none !important;
 
@@ -489,6 +510,29 @@ body {
 // pointer comes back to the item.
 .gbfans-menu-bar__item.is-dismissed > .gbfans-submenu {
   display: none;
+}
+
+// Tablets: the last item's submenu would run off the right edge.
+@media (max-width: 1023.98px) {
+  .gbfans-menu-bar__item:last-child > .gbfans-submenu {
+    right: 0;
+    left: auto;
+  }
+}
+
+// Second-level lists sit open under their heading on a tablet and on any touch
+// screen. Beside the menu they would run off a narrow screen, and a finger
+// cannot hover to open them.
+@media (max-width: 1023.98px), (hover: none) {
+  .gbfans-submenu .gbfans-submenu--nested {
+    position: static;
+    display: flex;
+    box-shadow: none;
+  }
+
+  .gbfans-submenu__more {
+    display: none;
+  }
 }
 
 .gbfans-submenu__item {
@@ -589,7 +633,7 @@ body {
 }
 
 // =============================================================================
-// Phone menu — below 1024px; matches main-navigation.tsx's phone menu
+// Phone menu — where there is no menu bar; matches main-navigation.tsx's
 // =============================================================================
 
 // An overlay under the header, as on the site: it covers the page instead
@@ -1074,7 +1118,7 @@ html.gbfans-scroll-locked {
   }
 }
 
-// Below 1024px the row is full: chat is in the Forum submenu instead.
+// On phones the row is full: chat is in the Forum submenu instead.
 // `gbfans-narrow` is set by the header connector.
 html.gbfans-narrow .d-header-icons .chat-header-icon {
   display: none !important;
@@ -1133,7 +1177,7 @@ html.gbfans-narrow .d-header-icons .chat-header-icon {
       background: var(--gbfans-brand-hover) !important;
     }
 
-    @media (max-width: 1023.98px) {
+    html.gbfans-narrow & {
       padding: 0 12px;
     }
   }
