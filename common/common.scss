@@ -301,12 +301,8 @@ body {
   font-size: 16px !important;
   text-overflow: ellipsis;
   box-shadow: none !important;
-  outline: none !important;
-
   // The box draws the focus ring (.gbfans-search:focus-within).
-  &:focus-visible {
-    outline: none !important;
-  }
+  outline: none !important;
 
   &::placeholder {
     color: var(--gbfans-field-placeholder);
@@ -1422,10 +1418,24 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 
-// Focus states
-*:focus-visible {
-  outline: 2px solid var(--gbfans-brand) !important;
-  outline-offset: 2px;
+// Focus states, for the things you tab to: the same ring as the site.
+//
+// Text fields are left out on purpose. Discourse already draws one ring per
+// field, sometimes on the box around it (pickers, the search menu, the
+// composer, chat), and browsers match :focus-visible on a text field even
+// after a mouse click, so a ring from here showed as a second one. The toggle
+// switch is left out because Discourse rings its slider.
+a,
+button:not([role="switch"]),
+[role="button"],
+summary,
+select,
+input:is([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+input:is([type="button"], [type="submit"], [type="reset"]) {
+  &:focus-visible {
+    outline: 2px solid var(--gbfans-brand) !important;
+    outline-offset: 2px;
+  }
 }
 
 // Main content z-index
