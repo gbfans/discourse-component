@@ -121,6 +121,9 @@
   --gbfans-logo-width: 350px;
   --gbfans-icon-size: 44px;
   --gbfans-search-height: 40px;
+  // Held for the controls right of the search box, however many there are, so
+  // the box sits where it does on the site (site: --width-header-controls).
+  --gbfans-controls-width: 300px;
   --gbfans-nav-height: 48px;
   --gbfans-footer-pad: clamp(16px, 2.4vw, 32px);
 
@@ -147,6 +150,7 @@
     --gbfans-row-gap: 6px;
     --gbfans-logo-width: 132px;
     --gbfans-search-height: 48px;
+    --gbfans-controls-width: 0px;
     --gbfans-chrome-height: 70px;
     --gbfans-total-chrome: 70px;
     --header-offset: 70px !important;
@@ -205,7 +209,11 @@ body {
   // Discourse's chat, notifications and account sit over the right end of
   // this row (see "Discourse header" below); keep clear of them, one gap
   // away as if they were the row's own last item.
-  padding-right: calc(var(--gbfans-row-pad) + var(--gbfans-native-icons-width, 0px) + var(--gbfans-row-gap));
+  padding-right: calc(
+    var(--gbfans-row-pad) +
+    max(var(--gbfans-native-icons-width, 0px), var(--gbfans-controls-width)) +
+    var(--gbfans-row-gap)
+  );
 }
 
 .gbfans-header__logo-link {
@@ -1018,6 +1026,7 @@ html.gbfans-scroll-locked {
     }
 
     img.avatar {
+      box-sizing: border-box;
       width: 40px;
       height: 40px;
       border: 2px solid #ffffff;
@@ -1029,6 +1038,19 @@ html.gbfans-scroll-locked {
     margin-left: 4px;
   }
 
+  // Chat: the site's outline bubble (components/layout/chat-icon.tsx) instead
+  // of Discourse's solid one. Masked, so it takes the button's color. Only
+  // this icon: full-page chat swaps it for an "exit" one, which stays.
+  .chat-header-icon .d-icon-d-chat {
+    width: 22px;
+    height: 22px;
+    background: currentcolor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E") center / contain no-repeat;
+
+    use {
+      display: none;
+    }
+  }
 }
 
 // Below 1024px the row is full: chat is in the Forum submenu instead.
