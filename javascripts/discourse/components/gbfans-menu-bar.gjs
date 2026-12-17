@@ -9,7 +9,7 @@ import { eq } from "truth-helpers";
 import { gbfansMainSiteUrl, gbfansMenuTree } from "../lib/gbfans-urls";
 
 /** At this width and up the message sits at the menu bar's right end. */
-const MESSAGE_QUERY = "(min-width: 1280px)";
+const MESSAGE_QUERY = "(min-width: 1200px)";
 
 /**
  * The gray desktop menu bar (1024px and up), drawn as the main site's
@@ -18,7 +18,7 @@ const MESSAGE_QUERY = "(min-width: 1280px)";
  * and from the button, and Escape closes one and hands focus back. The
  * Forum item is current, with the 4px red bar along its bottom edge.
  *
- * At 1280px and up a message sits at the right, by audience, as on the
+ * At 1200px and up a message sits at the right, by audience, as on the
  * site: a visitor is asked to join, a member to support, a supporting
  * member is thanked (membership of a `supporting_group_ids` group), and an
  * admin gets an Admin button.
