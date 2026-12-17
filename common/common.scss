@@ -1457,7 +1457,15 @@ input:is([type="button"], [type="submit"], [type="reset"]) {
 }
 
 // Main content z-index
-#main-outlet-wrapper,
+//
+// No z-index on #main-outlet-wrapper: with Discourse's
+// `enable_main_outlet_grid_layout_change` setting on, the composer lives
+// inside it, and a z-index there traps the composer at that level, under the
+// GBFans header and the footer's Mini-Pufts.
+#main-outlet-wrapper {
+  position: relative;
+}
+
 #main-outlet {
   position: relative;
   z-index: 1;
@@ -1506,6 +1514,15 @@ input:is([type="button"], [type="submit"], [type="reset"]) {
 // covers the screen, as it does in stock Discourse.
 .fullscreen-composer #reply-control.fullscreen {
   z-index: 1250 !important;
+}
+
+// Phones: the open composer fills the screen there too (core, below 40rem),
+// so it goes above the same chrome. Otherwise the account button sits on the
+// composer's own close button.
+@media (max-width: 39.99rem) {
+  #reply-control.open {
+    z-index: 1250 !important;
+  }
 }
 
 // Splash screen
