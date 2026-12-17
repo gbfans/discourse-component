@@ -8,6 +8,7 @@ A branded header and footer for the GBFans Discourse forum, matching the design 
   Discourse's own notifications and account menu, and the caution stripe
 - The gray menu bar with dropdowns from 768px, with the site's visitor /
   member / supporter / admin message from 1200px
+- A search box that widens while in use below 1200px, with a close button
 - A full-width phone menu and phone search below 768px
 - The site's footer: logo, blurb, social names, site search, support links,
   legal links and copyright

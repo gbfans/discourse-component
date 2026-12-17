@@ -246,8 +246,9 @@ body {
   }
 }
 
+// Not positioned: the widened box is placed from the header, while this keeps
+// its place in the row.
 .gbfans-header__search {
-  position: relative;
   flex: 0 1 440px;
   min-width: 0;
   margin-left: auto;
@@ -301,6 +302,39 @@ body {
 
 .gbfans-header__native-slot {
   display: none;
+}
+
+.gbfans-search-bar__close {
+  display: none;
+}
+
+// Below 1200px the box is narrow, so a focused one widens over the controls to
+// its right, with a close button, and starts where it did.
+@media (max-width: 1199.98px) {
+  .gbfans-header__search .gbfans-search-bar.is-open {
+    position: absolute;
+    top: 0;
+    right: var(--gbfans-row-pad);
+    left: calc(var(--gbfans-row-pad) + var(--gbfans-logo-width) + var(--gbfans-row-gap));
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: var(--gbfans-row-height);
+    background: var(--gbfans-header-bg);
+
+    .gbfans-search {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .gbfans-search-bar__close {
+      display: flex;
+    }
+  }
+
+  html.gbfans-search-open .d-header > .wrap > .contents {
+    visibility: hidden;
+  }
 }
 
 // The header search box (white field, red Search button).

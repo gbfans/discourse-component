@@ -125,6 +125,8 @@ row with CSS:
   search box never runs under them
 - The native search icon is hidden: the row's own search box searches the
   forum (`/search?q=`). The site title is hidden: the logo replaces it
+- Below 1200px a search box in use widens over the native icons. They sit
+  above this row, so `html.gbfans-search-open` hides them meanwhile
 - Log In / Sign Up are styled as the site's "Sign in" text and red "Join free"
 
 Do NOT try to recreate Discourse's auth, search, or notifications. Use CSS to reposition the native widgets.
