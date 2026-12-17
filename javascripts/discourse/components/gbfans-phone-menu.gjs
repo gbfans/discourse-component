@@ -10,14 +10,13 @@ import { gbfansMenuTree } from "../lib/gbfans-urls";
 /**
  * The black phone menu (below 1024px), drawn as the main site's phone
  * menu in `components/navigation/main-navigation.tsx`: one row per menu
- * item, a +/− button at the right of each item with a submenu, then a
- * Cart row and, for a visitor, Sign in.
+ * item, a +/− button at the right of each item with a submenu and, for a
+ * visitor, Sign in. The site's Cart row is left out: the shop is not here.
  *
  * The site's Dark mode row is left out: the forum's colours follow the
  * Discourse colour scheme each member picks in their preferences.
  *
  * @param {boolean} open - Whether the menu is shown.
- * @param {string} cartUrl - The main site's cart page.
  * @param {Function} onNavigate - Closes the menu when a row is followed.
  */
 export default class GbfansPhoneMenu extends Component {
@@ -82,9 +81,6 @@ export default class GbfansPhoneMenu extends Component {
             {{/if}}
           </li>
         {{/each}}
-        <li>
-          <a href={{@cartUrl}} class="gbfans-phone-menu__row" {{on "click" @onNavigate}}>Cart</a>
-        </li>
         {{#unless this.currentUser}}
           <li>
             <a href="/login" class="gbfans-phone-menu__row" {{on "click" @onNavigate}}>Sign in</a>

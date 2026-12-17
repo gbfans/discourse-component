@@ -106,7 +106,7 @@ queries. `@media` is fine for sizing (logo width, row height, padding).
 - Heights match the site's `--header-height` / `--sticky-chrome-height`:
   `--gbfans-chrome-height` is the sticky header (84px from 1024px: 2px red
   line + 74px row + 8px caution stripe; 70px below), `--gbfans-total-chrome`
-  adds the 45px menu bar (129px; 70px below, where there is no menu bar).
+  adds the 48px menu bar (132px; 70px below, where there is no menu bar).
   `--header-offset` follows `--gbfans-total-chrome`.
 
 ## Discourse Header Integration (Issue 3)
@@ -130,8 +130,8 @@ Do NOT try to recreate Discourse's auth, search, or notifications. Use CSS to re
 
 ## What the forum cannot match
 
-- **Cart count.** The site's cart lives on the site's origin; the forum shows
-  the cart icon linking to `cart_url`, without a count.
+- **Cart.** The site's cart icon and Cart row are left out on purpose: the
+  forum has no shop.
 - **Supporter message.** The forum has no membership data, only groups. Set
   `supporting_group_ids` to the supporter groups; while it is empty the
   menu-bar message is hidden for signed-in members.

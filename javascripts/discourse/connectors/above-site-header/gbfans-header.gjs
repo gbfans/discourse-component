@@ -122,7 +122,7 @@ function watchNativeIconsWidth() {
  * and, below 1024px, the black phone menu. Matches the main site's
  * `components/layout/site-header.tsx`.
  *
- * The row holds the logo, the forum search box, the cart link and, at its
+ * The row holds the logo, the forum search box and, at its
  * right end, Discourse's own chat, notification and account controls. The
  * phone menu and the phone search share the space under the header, so
  * opening one closes the other.
@@ -195,10 +195,6 @@ export default class GbfansHeaderConnector extends Component {
 
   get logoUrl() {
     return gbfansMainSiteUrl(settings.logo_url || "/gbfans-logo-wide.png");
-  }
-
-  get cartUrl() {
-    return gbfansMainSiteUrl(settings.cart_url || "/shop/cart");
   }
 
   get brandName() {
@@ -290,9 +286,6 @@ export default class GbfansHeaderConnector extends Component {
           <div class="gbfans-header__search">
             <GbfansHeaderSearch @variant="desktop" />
           </div>
-          <a href={{this.cartUrl}} class="gbfans-header__icon gbfans-header__cart" aria-label="Cart">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7H6" /></svg>
-          </a>
         {{/if}}
 
         {{! Discourse's own controls are lifted over this space (common.scss). }}
@@ -304,7 +297,6 @@ export default class GbfansHeaderConnector extends Component {
     {{#if this.isNarrow}}
       <GbfansPhoneMenu
         @open={{this.phoneMenuOpen}}
-        @cartUrl={{this.cartUrl}}
         @onNavigate={{this.closeAll}}
       />
     {{else}}

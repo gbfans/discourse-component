@@ -39,11 +39,6 @@ supporting_group_ids:
   list_type: compact
   description: "Forum group IDs of supporting members (the IDs in the main site's Discourse supporting-member group settings). A member of any of them is thanked in the menu bar instead of being asked to support. While this is empty, signed-in members who are not admins see no menu bar message, so a supporter is never asked to become one."
 
-cart_url:
-  default: "/shop/cart"
-  type: string
-  description: "Main-site path the header's cart icon and the phone menu's Cart row link to."
-
 nav_links:
   type: objects
   default:
