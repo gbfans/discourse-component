@@ -24,15 +24,11 @@ mode** that matches the dark mode already present on the Next.js site
 The component was built to force one fixed light palette. Three things in
 `common/common.scss` each independently defeat dark mode.
 
-> **Two-file sync gotcha:** `common/common.scss` is the file Discourse
-> actually compiles/loads. The `scss/_*.scss` partials
-> (`_tokens.scss`, `_layout.scss`, …) are **hand-kept mirror copies that are
-> NOT compiled** (nothing `@import`s them). Every change below must be made in
-> **both** the `common/common.scss` copy **and** the matching `scss/_*.scss`
-> partial, or they drift.
+> `common/common.scss` is the only stylesheet Discourse compiles. The old
+> `scss/_*.scss` mirror copies have been deleted; there is one file to edit.
 
 1. **It overwrites Discourse's palette with `!important`.**
-   In `common/common.scss` (mirror: `scss/_tokens.scss`):
+   In `common/common.scss`:
    ```scss
    :root {
      --primary:   var(--gbfans-text)    !important;  // clobbers dark palette back to #000
@@ -49,7 +45,7 @@ The component was built to force one fixed light palette. Three things in
 2. **Hardcoded `--gbfans-*` tokens** in the `:root` block don't react to the
    scheme (`--gbfans-surface: #ffffff`, `--gbfans-text: #000000`, etc.).
 
-3. **`html { color-scheme: light !important }`** (mirror: `scss/_layout.scss`)
+3. **`html { color-scheme: light !important }`**
    forces the browser UA into light mode (form controls, scrollbars).
    **Change to `color-scheme: light dark;`** (no `!important`).
 
@@ -105,10 +101,10 @@ The component sets two remote images baked for a light background:
 
 - Tiled page bg: `--gbfans-bg-tiled-url`, fallback
   `https://www.gbfans.com/GBFans-Background-Tiled2.png`
-  (`common/common.scss` `html` rule / `scss/_layout.scss`).
+  (`common/common.scss` `html` rule).
 - Footer art: `--gbfans-footer-bg-url`, fallback
-  `https://www.gbfans.com/mini-pufts-footer.png`
-  (`common/common.scss` footer rule / `scss/_footer.scss`).
+  `https://www.gbfans.com/gbfans-mini-pufts.png`
+  (`common/common.scss` `.gbfans-footer__pufts` rule).
 
 These are injected as CSS custom properties from the header connector
 (`javascripts/discourse/connectors/above-site-header/gbfans-header.gjs`, the
@@ -140,7 +136,7 @@ unchanged in dark, no change needed.
 
 1. In the Next.js repo, open `globals.css` (or wherever the `@theme` / dark
    tokens live). Record every light and dark color value.
-2. In **both** `common/common.scss` and the `scss/_*.scss` mirrors:
+2. In `common/common.scss`:
    - Delete the `:root { --primary … !important }` override block.
    - Change `color-scheme: light !important` → `color-scheme: light dark;`.
    - Rewrite the `--gbfans-*` token definitions to derive from palette
@@ -169,12 +165,10 @@ unchanged in dark, no change needed.
 
 ## Constraints / gotchas
 
-- **Two-file sync:** `common/common.scss` is loaded; `scss/_*.scss` are
-  hand-kept mirrors. Change both.
 - **Design parity is mandatory:** match Next.js; do not invent dark colors.
 - Don't use `@service siteSettings` (use the global `settings` object); don't
   use `api.renderInOutlet()` (use connector directories); icons via the
   `icon()` helper. (See `CLAUDE.md`.)
-- The composer positioning rules (`#reply-control`) live in these same two
-  files — they don't touch color tokens, so no conflict, but be aware they're
+- The composer positioning rules (`#reply-control`) live in the same
+  file — they don't touch color tokens, so no conflict, but be aware they're
   there.

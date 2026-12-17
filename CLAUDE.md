@@ -41,6 +41,6 @@ When modifying `.scss` files:
 
 ## Key Architecture Decisions
 
-- **Issue 3 (auth/search):** Discourse's native header icons are CSS-repositioned into the top bar. Mobile.scss resets this positioning. Do not recreate Discourse's auth or search.
+- **Issue 3 (auth/search):** Discourse's native header icons are CSS-repositioned into the right end of the GBFans header row (there is no top bar). The row's own search box searches the forum. Do not recreate Discourse's auth or search.
 - **Issue 4 (sidebar):** Forced visible on desktop via CSS. Toggle hidden. On mobile, native Discourse hamburger behavior is preserved.
 - **Nav dropdowns:** CSS-only hover, built from flat `nav_links` setting with `parent` field. Items with `url: "#"` are rendered as group headers.
