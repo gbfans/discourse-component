@@ -108,22 +108,24 @@
 
   --gbfans-font-heading: "Oswald", "Arial Narrow", Arial, sans-serif;
   --gbfans-font-body: "Inter", "Source Sans 3", system-ui, sans-serif;
+  // Menus and search: the forum's own body font, as the main site's --font-nav.
+  --gbfans-font-nav: Arial, Helvetica, sans-serif;
 
   // Sizes (site: --height-header-row, --width-header-logo, ...).
   --gbfans-row-height: 74px;
   --gbfans-row-pad: clamp(10px, 2.4vw, 32px);
   --gbfans-row-gap: 28px;
-  --gbfans-logo-width: 270px;
+  --gbfans-logo-width: 350px;
   --gbfans-icon-size: 44px;
-  --gbfans-search-height: 48px;
-  --gbfans-nav-height: 44px;
+  --gbfans-search-height: 40px;
+  --gbfans-nav-height: 48px;
   --gbfans-footer-pad: clamp(16px, 2.4vw, 32px);
 
   // Sticky header: red line (2) + row (74) + caution stripe (8) = 84
   --gbfans-chrome-height: 84px;
 
-  // Total sticky chrome: header (84) + menu bar (44 + 1 border) = 129
-  --gbfans-total-chrome: 129px;
+  // Total sticky chrome: header (84) + menu bar (48, border included) = 132
+  --gbfans-total-chrome: 132px;
 
   // Chrome above #main-outlet at the top of the page. The header is the
   // first thing on the page, so this is the sticky chrome. Sizes full-page
@@ -141,6 +143,7 @@
     --gbfans-row-height: 60px;
     --gbfans-row-gap: 6px;
     --gbfans-logo-width: 132px;
+    --gbfans-search-height: 48px;
     --gbfans-chrome-height: 70px;
     --gbfans-total-chrome: 70px;
     --header-offset: 70px !important;
@@ -175,7 +178,7 @@ body {
 // Header — matches the main site's components/layout/site-header.tsx
 // =============================================================================
 // One sticky block that never changes shape on scroll: the 2px red line,
-// the black row (logo, forum search, cart, Discourse's own controls) and an
+// the black row (logo, forum search, Discourse's own controls) and an
 // 8px caution stripe. 84px from 1024px (2 + 74 + 8), 70px below (2 + 60 + 8).
 
 .gbfans-header {
@@ -218,8 +221,9 @@ body {
 
 .gbfans-header__search {
   position: relative;
-  flex: 1 1 380px;
+  flex: 0 1 440px;
   min-width: 0;
+  margin-left: auto;
 }
 
 .gbfans-header__icon {
@@ -288,16 +292,21 @@ body {
   min-width: 0;
   height: var(--gbfans-search-height) !important;
   margin: 0 !important;
-  padding: 0 14px 0 18px !important;
+  padding: 0 14px !important;
   border: 0 !important;
   border-radius: 2px 0 0 2px !important;
   background: var(--gbfans-field-bg) !important;
   color: var(--gbfans-field-ink) !important;
-  font-family: var(--gbfans-font-body) !important;
-  font-size: 17px !important;
+  font-family: var(--gbfans-font-nav) !important;
+  font-size: 16px !important;
   text-overflow: ellipsis;
   box-shadow: none !important;
   outline: none !important;
+
+  // The box draws the focus ring (.gbfans-search:focus-within).
+  &:focus-visible {
+    outline: none !important;
+  }
 
   &::placeholder {
     color: var(--gbfans-field-placeholder);
@@ -313,17 +322,22 @@ body {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   height: var(--gbfans-search-height);
-  padding: 0 20px;
+  padding: 0 14px;
   border: 0;
   border-radius: 0 2px 2px 0;
   background: var(--gbfans-accent);
   color: #ffffff;
-  font-family: var(--gbfans-font-heading);
-  font-size: 19px;
-  font-weight: 600;
+  font-family: var(--gbfans-font-nav);
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
 
   &:hover {
     background: var(--gbfans-brand-hover);
@@ -350,15 +364,16 @@ body {
   position: sticky;
   top: var(--gbfans-chrome-height);
   z-index: 1050;
+  box-sizing: border-box;
   display: flex;
   align-items: stretch;
   height: var(--gbfans-nav-height);
   padding: 0 clamp(4px, 1.5vw, 20px);
   background: var(--gbfans-nav-bg);
   border-bottom: 1px solid var(--gbfans-nav-border);
-  font-family: var(--gbfans-font-heading);
+  font-family: var(--gbfans-font-nav);
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 27px;
   white-space: nowrap;
 }
@@ -384,7 +399,7 @@ body {
 
 .gbfans-menu-bar__link {
   display: block;
-  padding: 8px 12px;
+  padding: 8px 14px;
   color: var(--gbfans-nav-text) !important;
   text-decoration: none !important;
 
@@ -400,13 +415,17 @@ body {
 .gbfans-menu-bar__toggle {
   width: 28px;
   height: 100%;
-  padding: 0 8px 0 4px;
+  padding: 0 10px 0 5px;
   border: 0;
   background: transparent;
   color: var(--gbfans-nav-text);
-  font-family: var(--gbfans-font-body);
-  font-size: 15px;
+  font-family: var(--gbfans-font-nav);
+  font-size: 12px;
   cursor: pointer;
+
+  span {
+    opacity: 0.6;
+  }
 
   &:hover {
     background: transparent;
@@ -426,8 +445,8 @@ body {
   list-style: none;
   background: var(--gbfans-dropdown-bg);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  font-family: var(--gbfans-font-body);
-  font-size: 14px;
+  font-family: var(--gbfans-font-nav);
+  font-size: 15px;
   font-weight: 400;
   line-height: 1.25;
 }
@@ -487,8 +506,8 @@ body {
   align-items: center;
   margin-left: auto;
   padding-right: 12px;
-  font-family: var(--gbfans-font-body);
-  font-size: 15px;
+  font-family: var(--gbfans-font-nav);
+  font-size: 14px;
   font-weight: 400;
   line-height: 1;
 }
@@ -499,7 +518,7 @@ body {
   text-underline-offset: 2px;
 
   &--strong {
-    font-weight: 600;
+    font-weight: 700;
   }
 }
 
@@ -577,9 +596,9 @@ html.gbfans-scroll-locked {
   padding: 10px 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   color: var(--gbfans-header-text) !important;
-  font-family: var(--gbfans-font-heading);
+  font-family: var(--gbfans-font-nav);
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 28px;
   text-decoration: none !important;
 
@@ -629,7 +648,7 @@ html.gbfans-scroll-locked {
   display: block;
   padding: 12px 20px 12px 34px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-  font-family: var(--gbfans-font-body);
+  font-family: var(--gbfans-font-nav);
   font-size: 15px;
 }
 

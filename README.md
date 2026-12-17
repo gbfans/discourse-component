@@ -4,7 +4,7 @@ A branded header and footer for the GBFans Discourse forum, matching the design 
 
 ## Features
 
-- The site's header: red top line, black row with logo, forum search, cart and
+- The site's header: red top line, black row with logo, forum search and
   Discourse's own notifications and account menu, and the caution stripe
 - The gray menu bar with dropdowns from 1024px, with the site's visitor /
   member / supporter / admin message from 1200px
@@ -43,7 +43,6 @@ All settings are editable in Discourse Admin → Customize → Themes → GBFans
 | `menu_join_url` | string | Visitor "Join" link in the menu bar message |
 | `menu_supporting_url` | string | Member "Become a supporting member!" link |
 | `supporting_group_ids` | list | Forum group IDs counted as supporting members |
-| `cart_url` | string | Cart icon link (relative to site URL) |
 | `social_links` | objects | Social links, listed by name in the footer |
 | `svg_icons` | list | FA icon classes to include in the icon sprite |
 | `footer_description` | string | Community blurb in the footer |
