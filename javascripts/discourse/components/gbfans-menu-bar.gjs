@@ -14,9 +14,11 @@ const MESSAGE_QUERY = "(min-width: 1200px)";
 /**
  * The gray desktop menu bar (1024px and up), drawn as the main site's
  * `components/navigation/main-navigation.tsx`: each item with a submenu is
- * a link plus a separate ▾ button; submenus open on hover, on focus within
- * and from the button, and Escape closes one and hands focus back. The
- * Forum item is current, with the 4px red bar along its bottom edge.
+ * a link plus a separate ▾ button; submenus open on hover, on keyboard
+ * focus and from the button, and Escape closes one and hands focus back.
+ * Following a link closes its submenu until the pointer or the keyboard
+ * comes back to that item. The Forum item is current, with the 4px red bar
+ * along its bottom edge.
  *
  * At 1200px and up a message sits at the right, by audience, as on the
  * site: a visitor is asked to join, a member to support, a supporting
@@ -26,7 +28,14 @@ const MESSAGE_QUERY = "(min-width: 1200px)";
 export default class GbfansMenuBar extends Component {
   @service currentUser;
 
+  /** The submenu opened by keyboard focus or the ▾ button. Hover is CSS. */
   @tracked openIndex = null;
+  /**
+   * The submenu that stays shut although the pointer is on its item: the bar
+   * outlives a page change, so the pointer is still on the followed link when
+   * the next page arrives.
+   */
+  @tracked dismissedIndex = null;
   @tracked showMessage = window.matchMedia(MESSAGE_QUERY).matches;
 
   constructor() {
@@ -36,7 +45,7 @@ export default class GbfansMenuBar extends Component {
     query.addEventListener("change", onChange);
     registerDestructor(this, () => query.removeEventListener("change", onChange));
 
-    // A click outside the bar closes a button-opened submenu.
+    // A click outside the bar closes the open submenu.
     const onPointerDown = (event) => {
       if (this.openIndex !== null && !event.target.closest?.(".gbfans-menu-bar")) {
         this.openIndex = null;
@@ -88,23 +97,55 @@ export default class GbfansMenuBar extends Component {
     );
   }
 
+  open(index) {
+    this.openIndex = index;
+    this.dismissedIndex = null;
+  }
+
+  @action
+  dismiss(index) {
+    this.openIndex = null;
+    this.dismissedIndex = index;
+  }
+
   @action
   toggle(index) {
-    this.openIndex = this.openIndex === index ? null : index;
+    if (this.openIndex === index) {
+      this.dismiss(index);
+    } else {
+      this.open(index);
+    }
   }
 
   @action
   onItemKeyDown(index, event) {
     if (event.key === "Escape" && this.openIndex === index) {
       event.stopPropagation();
-      this.openIndex = null;
+      // Focus first: its arrival at the button opens the submenu.
       event.currentTarget.querySelector(".gbfans-menu-bar__toggle")?.focus();
+      this.dismiss(index);
+    }
+  }
+
+  // Keyboard focus only. A clicked link keeps the focus, and would hold its
+  // submenu open.
+  @action
+  onItemFocusIn(item, event) {
+    if (item.children.length && event.target.matches(":focus-visible")) {
+      this.open(item.index);
     }
   }
 
   @action
-  closeAll() {
-    this.openIndex = null;
+  onItemFocusOut(event) {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+      this.openIndex = null;
+    }
+  }
+
+  @action
+  onItemMouseEnter() {
+    this.dismissedIndex = null;
   }
 
   <template>
@@ -113,7 +154,10 @@ export default class GbfansMenuBar extends Component {
         {{#each this.items as |item|}}
           {{! template-lint-disable no-invalid-interactive }}
           <li
-            class="gbfans-menu-bar__item{{if item.isForum ' is-current'}}{{if (eq this.openIndex item.index) ' is-open'}}"
+            class="gbfans-menu-bar__item{{if item.isForum ' is-current'}}{{if (eq this.openIndex item.index) ' is-open'}}{{if (eq this.dismissedIndex item.index) ' is-dismissed'}}"
+            {{on "mouseenter" this.onItemMouseEnter}}
+            {{on "focusin" (fn this.onItemFocusIn item)}}
+            {{on "focusout" this.onItemFocusOut}}
             {{on "keydown" (fn this.onItemKeyDown item.index)}}
           >
             <a
@@ -122,6 +166,7 @@ export default class GbfansMenuBar extends Component {
               aria-current={{if item.isForum "page"}}
               target={{item.target}}
               rel={{item.rel}}
+              {{on "click" (fn this.dismiss item.index)}}
             >{{item.text}}</a>
             {{#if item.children.length}}
               <button
@@ -140,13 +185,13 @@ export default class GbfansMenuBar extends Component {
                         {{#if child.children.length}}<span class="gbfans-submenu__more" aria-hidden="true">&#9656;</span>{{/if}}
                       </span>
                     {{else}}
-                      <a href={{child.url}} class="gbfans-submenu__link" target={{child.target}} rel={{child.rel}} {{on "click" this.closeAll}}>{{child.text}}</a>
+                      <a href={{child.url}} class="gbfans-submenu__link" target={{child.target}} rel={{child.rel}} {{on "click" (fn this.dismiss item.index)}}>{{child.text}}</a>
                     {{/if}}
                     {{#if child.children.length}}
                       <ul class="gbfans-submenu gbfans-submenu--nested">
                         {{#each child.children as |grandchild|}}
                           <li class="gbfans-submenu__item">
-                            <a href={{grandchild.url}} class="gbfans-submenu__link" target={{grandchild.target}} rel={{grandchild.rel}} {{on "click" this.closeAll}}>{{grandchild.text}}</a>
+                            <a href={{grandchild.url}} class="gbfans-submenu__link" target={{grandchild.target}} rel={{grandchild.rel}} {{on "click" (fn this.dismiss item.index)}}>{{grandchild.text}}</a>
                           </li>
                         {{/each}}
                       </ul>
