@@ -443,11 +443,11 @@ body {
   background: var(--gbfans-nav-bg);
   border-bottom: 1px solid var(--gbfans-nav-border);
   // 20px, the site's size. Menu text is in rem so it follows the member's
-  // text size preference along with the rest of the forum. The menu fits
-  // from 1024px on the largest setting (25px); on a tablet it grows as far as
-  // the window allows.
+  // text size preference along with the rest of the forum. The ten items fit
+  // from 1024px on the largest setting (25px). On a tablet the window decides:
+  // 17px at 768px, 20px from 868px, as on the site (--font-size-nav-item).
   font-family: var(--gbfans-font-heading);
-  font-size: min(1.25rem, 2.62vw);
+  font-size: min(1.25rem, calc(17px + (100vw - 768px) * 0.03));
   font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
