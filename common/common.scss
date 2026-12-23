@@ -1094,6 +1094,11 @@ html.gbfans-scroll-locked {
 
 // Keep the icon row shown when Discourse docks a topic title on scroll.
 .d-header-icons {
+  // Discourse colors a pointed-at or focused icon for a light tile it draws
+  // behind it, in the page's text color: black on this black row, where there
+  // is no tile. White on nothing, as the rules below have it at rest.
+  --d-header-icon-color--hover: #ffffff;
+  --d-header-icon-background--hover: transparent;
   display: flex !important;
   gap: 4px;
   pointer-events: auto;
