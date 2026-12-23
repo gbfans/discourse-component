@@ -1284,6 +1284,13 @@ html.gbfans-narrow .d-header .header-buttons .login-button {
 // must NOT un-reposition .d-header here — doing that is what dropped a stray
 // second header bar into the layout in the bug report.
 body.has-full-page-chat {
+  // Everywhere else the page is at least 100vh tall. On a phone 100vh is the
+  // height with the browser's own bars hidden, so while they show, the page is
+  // taller than the screen, and Chat's scrollIntoView on the newest message
+  // scrolls it: the channel's title goes under the header and a blank strip
+  // opens below the message box. dvh is the height that is really visible.
+  min-height: 100dvh;
+
   // Sidebar is force-shown on desktop; hide it so chat uses the full body width.
   .sidebar-wrapper {
     display: none !important;
@@ -1311,6 +1318,14 @@ body.has-full-page-chat {
     min-height: 0 !important;
     overflow: hidden !important;
   }
+}
+
+// Chat framed on the main site (the discourse-chat-embed plugin) has none of
+// this chrome above it, so there is nothing to leave room for. Chat's own
+// height already knows that; subtracting the header here cut the message box
+// off the bottom and let the conversation scroll up out of its frame.
+html.discourse-chat-embed {
+  --gbfans-viewport-chrome: 0px;
 }
 
 // Dropdown panels — light background (search, user menu, etc.)
