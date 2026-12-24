@@ -1039,6 +1039,19 @@ html.gbfans-scroll-locked {
   display: none !important;
 }
 
+// On phones, chat puts its own "Forum" link and "Chat" title where Discourse's
+// logo would be, which here is on top of the GBFans logo and search button.
+// The phone menu's Forum section leads back, and chat names its own channels.
+// `--site` is the version Discourse draws with its bottom tab bar on: that one
+// holds the open channel's title and buttons, so it must stay.
+.d-header .home-logo-wrapper-outlet:has(.c-header:not(.--site)) {
+  width: auto;
+
+  .c-header {
+    display: none;
+  }
+}
+
 .d-header-wrap {
   position: fixed !important;
   top: 2px !important;
